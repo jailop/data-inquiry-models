@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt Repayment &amp; Liquidity Model — Breather Model | Jaime Lopez - Data Inquiry</title>
+<meta name="theme-color" content="#d90500">
+<meta name="description" content="Free interactive model of household debt repayment and liquidity: compare avalanche, snowball, liquidity-first, custom, and minimum-payment strategies against the same starting position, with explicit assumptions and limitations.">
+<link rel="canonical" href="https://datainquiry.dev/calcs/breather.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Debt Repayment &amp; Liquidity Model — Breather Model | Jaime Lopez - Data Inquiry">
+<meta property="og:description" content="Interactive model of the household trade-off between paying down debt and keeping a cash buffer. Five repayment strategies, one starting position, explicit assumptions.">
+<meta property="og:url" content="https://datainquiry.dev/calcs/breather.html">
+<meta property="og:site_name" content="Jaime Lopez - Data Inquiry">
+<meta property="og:image" content="https://datainquiry.dev/assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Debt Repayment & Liquidity Model — Breather Model","applicationCategory":"FinanceApplication","operatingSystem":"Web browser","url":"https://datainquiry.dev/calcs/breather.html","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Interactive household debt repayment and liquidity model with explicit assumptions.","author":{"@type":"Person","name":"Jaime Lopez","sameAs":"https://itisjailop.substack.com"},"publisher":{"@type":"Organization","name":"Data Inquiry","url":"https://datainquiry.dev/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  /* Fallback design tokens (mirror of the site's style.css :root; on the
+     hosted page /style.css is applied afterwards and wins). Keeps the single
+     built page fully functional from file:// or anywhere off-site. */
+  :root{
+    --bg:#ffffff; --card:#ffffff; --surface:#f6f5f2;
+    --ink:#242423; --muted:#757575; --faint:#a8a8a2; --line:#e5e4e0;
+    --brand:#d90500; --brand-2:#b20404;
+    --brand-soft:rgba(217,5,0,.08); --brand-ring:rgba(217,5,0,.28);
+    --fe:#d90500; --idx:#7a5230; --bnd:#c98a2e; --gr:#9a9b94;
+    --warn:#fbf2e3; --warn-line:#e2b45c; --warn-ink:#6f5730;
+    --serif:"Spectral",Georgia,"Times New Roman",serif;
+    --sans:"SF Pro Display",-apple-system,system-ui,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","Segoe UI Mono",Menlo,Consolas,monospace;
+    --radius:14px;
+  }
+</style>
+<link rel="stylesheet" href="/style.css">
+<style>
+  /* Breather — app-specific layout; colors/fonts come from /style.css tokens */
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);background:var(--card);padding:26px 20px 20px;text-align:center;position:relative}
+  header h1{margin:0 0 5px;font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+  header p{margin:0;font-size:.85rem;color:var(--muted)}
+  .langsw{position:absolute;top:14px;right:14px;display:flex;gap:4px}
+  .langsw button{flex:none;padding:4px 12px;font-size:.78rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;cursor:pointer}
+  .langsw button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  main{max-width:1080px;margin:0 auto;padding:22px 20px}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:18px}
+  .card h2{margin:0 0 13px;font-size:1.05rem;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .card h3{margin:16px 0 4px;font-size:.8rem;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+  label{display:block;font-size:.83rem;color:var(--muted);margin:11px 0 3px}
+  input,select{width:100%;padding:8px 10px;font-size:.95rem;font-family:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .hint{font-size:.82rem;color:var(--muted);margin-top:6px;line-height:1.55;font-family:var(--serif)}
+  .btns{display:flex;gap:10px;margin-top:16px}
+  .btns button{flex:1;padding:10px;font-size:.92rem;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--card);color:var(--ink)}
+  .btns button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .kpi{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi .v{font-size:1.28rem;font-weight:700;font-family:var(--serif)}
+  .kpi .t{font-size:.75rem;color:var(--muted);margin-top:2px}
+  .kpi.warn .v{color:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem}
+  th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  .delbt{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 4px}
+  .delbt:hover{color:var(--brand)}
+  details{border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:12px;background:var(--card)}
+  summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:.92rem}
+  details[open] summary{border-bottom:1px solid var(--line)}
+  details .dbody{padding:10px 0 14px;font-size:.88rem;color:var(--ink)}
+  svg{display:block;width:100%;height:auto}
+  .warnbox{background:var(--warn);border:1px solid var(--warn-line);border-radius:8px;padding:10px 12px;font-size:.84rem;color:var(--warn-ink);margin-bottom:12px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+  .tag{font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="langsw"><button id="len" class="on" onclick="setLang('en')">EN</button><button id="les" onclick="setLang('es')">ES</button></div>
+  <h1 id="hTitle"></h1>
+  <p id="hSub"></p>
+</header>
+<main class="wrap">
+  <div class="card" id="introCard"><p id="introTxt"></p></div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2 id="tHouse"></h2>
+        <div class="row"><div><label id="lInc"></label><input id="income" type="number" min="0" step="50" value="4200"></div>
+        <div><label id="lExp"></label><input id="expenses" type="number" min="0" step="50" value="3300"></div></div>
+        <div class="row"><div><label id="lLiq"></label><input id="liq0" type="number" min="0" step="100" value="1000"></div>
+        <div><label id="lTarget"></label><input id="liqStar" type="number" min="0" step="100" value="1500"></div></div>
+        <label id="lHor"></label><input id="horizon" type="number" min="1" max="1200" step="1" value="60">
+        <p class="hint" id="hHouse"></p>
+      </div>
+      <div class="card">
+        <h2 id="tDebts"></h2>
+        <div id="debtRows"></div>
+        <div class="btns"><button id="bAdd" onclick="addDebt()">+ debt</button></div>
+      </div>
+      <div class="card">
+        <h2 id="tStrat"></h2>
+        <label id="lStrat"></label>
+        <select id="strategy" onchange="onStrategy()">
+          <option value="avalanche" id="oAva"></option>
+          <option value="snowball" id="oSno"></option>
+          <option value="liquidity-first" id="oLF"></option>
+          <option value="custom" id="oCus"></option>
+          <option value="minimum" id="oMin"></option>
+        </select>
+        <div id="customBox" style="display:none">
+          <label id="lKappa"></label><input id="kappa" type="number" min="0" max="1" step="0.05" value="1">
+        </div>
+        <p class="hint" id="hStrat"></p>
+        <div class="btns">
+          <button class="primary" id="bRun" onclick="go()"></button>
+          <button id="bReset" onclick="resetDefaults()"></button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div id="warnZone"></div>
+      <div class="card"><h2 id="tKpi"></h2><div class="kpis" id="kpis"></div></div>
+      <div class="card"><h2 id="tCh1"></h2><svg id="svgDebt" viewBox="0 0 660 300"></svg>
+        <div class="legend" id="legDebt"></div></div>
+      <div class="card"><h2 id="tCh2"></h2><svg id="svgLiq" viewBox="0 0 660 260"></svg>
+        <div class="legend" id="legLiq"></div></div>
+      <div class="card"><h2 id="tComp"></h2><div style="overflow-x:auto"><table id="compTable"></table></div>
+        <p class="hint" id="hComp"></p></div>
+      <div class="card"><h2 id="tSch"></h2><div style="overflow-x:auto"><table id="schedTable"></table></div></div>
+      <details><summary id="tMeth"></summary><div class="dbody"><p id="methTxt"></p>
+        <p class="hint" id="methLink"></p></div></details>
+      <details><summary id="tLim"></summary><div class="dbody"><p id="limTxt"></p></div></details>
+    </div>
+  </div>
+</main>
+<script src="engine.bundle.js"></script>
+<script>
+"use strict";
+/* The UI performs NO financial math: every number below comes from
+   BreatherEngine.run() (the same deterministic engine used by tests and CLI). */
+const CUR = "$";
+let lang = "en";
+
+const T = {
+en:{
+ title:"Debt Repayment & Liquidity — Breather Model",
+ sub:"An analytical instrument for the trade-off between paying down debt and keeping a cash buffer",
+ intro:"Breather projects how a household's debts and liquid reserve evolve month by month under five repayment rules that use exactly the same starting position. It does not recommend a strategy or predict your future: it quantifies what each allocation rule costs in interest, in time, and in financial resilience.",
+ house:"Household finances",
+ inc:"Net monthly income", exp:"Monthly expenses (excluding debt)",
+ liq:"Initial liquid reserve", target:"Reserve target (for liquidity-first)",
+ hor:"Projection horizon (months)",
+ houseHint:"Expenses here must NOT include debt payments — the model adds minimums separately to avoid double counting.",
+ debts:"Debt portfolio", dId:"Name", dBal:"Balance", dRate:"Rate %/yr", dMin:"Min/mo",
+ add:"+ add debt", rate:"Rate", fee:"Fee/mo",
+ strat:"Repayment strategy", stratL:"Strategy",
+ kappa:"Share of spare cash to extra repayment (custom)",
+ run:"Run model", reset:"Reset",
+ oAva:"Avalanche — highest rate first", oSno:"Snowball — smallest balance first",
+ oLF:"Liquidity-first — fill reserve to target, then repay", oCus:"Custom — fixed share to repayment", oMin:"Minimum payments only",
+ stratHints:{
+  avalanche:"After every contractual minimum, all spare cash attacks the highest-rate debt. Minimises interest under these assumptions.",
+  snowball:"Spare cash clears the smallest balance first, then rolls into the next. Interest is usually higher than avalanche; early wins may help stick to the plan.",
+  "minimum":"Only contractual minimums are paid; spare cash goes to the reserve. The reference scenario — on low minimums some debts may never clear within the horizon.",
+  custom:"A fixed fraction of spare cash goes to extra repayment (weighted by your per-debt shares), the rest to liquidity.",
+  "liquidity-first":"Reserve is topped up to the target before any extra repayment; surplus follows the avalanche rule. This prices the buffer: extra interest and time in exchange for resilience."},
+ kpi:"Headline indicators", comp:"Strategy comparison", sched:"Debt summary",
+ meth:"Methodology & assumptions", lim:"What this model cannot answer",
+ ch1:"Total debt vs. reserve (selected strategy)", ch2:"Monthly cash-flow allocation",
+ warn:"Warning", ok:"All debts cleared by period {n} ({y} years).",
+ notFree:"Not all debts were cleared within {T} months — remaining balance shown. No extrapolation is attempted.",
+ below:"{n} month(s) had a minimum-payment shortfall; reserve covered {c}.",
+ unfunded:"{n} month(s) had deficits the reserve could NOT cover (unfunded; no new borrowing is assumed).",
+ kpis:{int:"Total interest paid",dur:"Debt-free",rem:"Remaining debt",lmin:"Minimum reserve",
+       lavg:"Average reserve",tgt:"Months to reserve target",short:"Shortfall months",pmt:"Total paid"},
+ y:"{n} yr {m} mo", never:"not within horizon", at:"month {n}", yes:"yes", no:"no",
+ legDebt:"Debt (total)",legLiq:"Reserve",legMin:"Target",
+ compCols:["Strategy","Interest paid","Months to clear","Min. reserve","Shortfalls","Final debt"],
+ th:["Debt","Initial","Interest","Paid off","Closing"],
+ methTxt:"Monthly periods; nominal annual rates with monthly compounding (r/12); interest accrues on the opening balance; payments never exceed the payoff amount; spare cash is allocated exactly once per month (to repayment or reserve, never both); deficits draw only on the opening reserve, and unfunded deficits are reported instead of silently borrowing more.",
+ methLink:"Full specification: see the Breather model documentation (spec/breather.md) published at datainquiry.dev.",
+ limTxt:"Fixed rates only (no promotions or variable APRs); no credit-score or eligibility view; no refinancing products; no stochastic income (stress cases are user-specified paths, not probabilities); no taxes; single currency without exchange rates; behaviour is represented only through the chosen allocation rule, not through a model of willpower.",
+},
+es:{
+ title:"Pago de Deuda y Liquidez — Modelo Breather",
+ sub:"Un instrumento analítico para el intercambio entre pagar deuda y mantener un colchón de efectivo",
+ intro:"Breather proyecta cómo evolucionan mes a mes las deudas y la reserva líquida de un hogar bajo cinco reglas de pago que parten de exactamente la misma posición. No recomienda una estrategia ni predice el futuro: cuantifica cuánto cuesta cada regla en intereses, en tiempo y en resiliencia financiera.",
+ house:"Finanzas del hogar",
+ inc:"Ingreso neto mensual", exp:"Gastos mensuales (sin deuda)",
+ liq:"Reserva líquida inicial", target:"Meta de reserva (liquidez primero)",
+ hor:"Horizonte de proyección (meses)",
+ houseHint:"Los gastos NO deben incluir pagos de deuda: el modelo añade los mínimos por separado para no contarlos dos veces.",
+ debts:"Cartera de deudas", dId:"Nombre", dBal:"Saldo", dRate:"Tasa %/año", dMin:"Mín/mes",
+ add:"+ añadir deuda", rate:"Tasa", fee:"Comisión/mes",
+ strat:"Estrategia de pago", stratL:"Estrategia",
+ kappa:"Parte del excedente a pago extra (personalizada)",
+ run:"Calcular", reset:"Restablecer",
+ oAva:"Avalancha — mayor tasa primero", oSno:"Bola de nieve — menor saldo primero",
+ oLF:"Liquidez primero — llenar reserva, luego pagar", oCus:"Personalizada — fracción fija al pago", oMin:"Solo pagos mínimos",
+ stratHints:{
+  avalanche:"Tras cada mínimo, todo el excedente ataca la deuda de mayor tasa. Minimiza intereses bajo estas hipótesis.",
+  snowball:"El excedente liquidá primero el saldo más pequeño. Suele pagar más interés que avalancha; las victorias tempranas pueden ayudar a sostener el plan.",
+  "minimum":"Solo se pagan los mínimos; el excedente va a la reserva. Escenario de referencia — con mínimos bajos, alguna deuda puede no llegar a cero.",
+  custom:"Una fracción fija del excedente va a pago extra (ponderada por deuda) y el resto a liquidez.",
+  "liquidity-first":"La reserva se llena hasta la meta antes de pagar extra; el resto sigue avalancha. Pone precio al colchón: más interés y tiempo a cambio de resiliencia."},
+ kpi:"Indicadores clave", comp:"Comparación de estrategias", sched:"Resumen de deudas",
+ meth:"Metodología e hipótesis", lim:"Lo que este modelo no puede responder",
+ ch1:"Deuda total vs. reserva (estrategia elegida)", ch2:"Asignación mensual del flujo",
+ warn:"Aviso", ok:"Todas las deudas liquidad en el mes {n} ({y}).",
+ notFree:"No todas las deudas se liquidaron en {T} meses — se muestra el saldo restante. No se extrapola.",
+ below:"{n} mes(es) con déficit frente a los mínimos; la reserva cubrió {c}.",
+ unfunded:"{n} mes(es) con déficits que la reserva NO pudo cubrir (sin financiación; el modelo no asume nuevo crédito).",
+ kpis:{int:"Interés total pagado",dur:"Libre de deuda",rem:"Deuda restante",lmin:"Reserva mínima",
+       lavg:"Reserva promedio",tgt:"Meses a meta de reserva",short:"Meses con déficit",pmt:"Pagado en total"},
+ y:"{n} a {m} m", never:"fuera de horizonte", at:"mes {n}", yes:"sí", no:"no",
+ legDebt:"Deuda (total)",legLiq:"Reserva",legMin:"Meta",
+ compCols:["Estrategia","Interés pagado","Meses a cero","Reserva mín.","Déficits","Deuda final"],
+ th:["Deuda","Inicial","Interés","Pagada en","Final"],
+ methTxt:"Períodos mensuales; tasas nominales anuales con capitalización mensual (r/12); interés sobre saldo inicial; ningún pago excede el saldo a liquidar; el excedente se asigna una sola vez por mes (a pago o a reserva, nunca a ambos); los déficits usan solo la reserva inicial del período y los déficits no cubiertos se reportan en vez de simular nuevo crédito.",
+ methLink:"Especificación completa: documentación del modelo Breather (spec/breather.md) en datainquiry.dev.",
+ limTxt:"Solo tasas fijas (sin promociones ni variables); sin puntuación de crédito ni elegibilidad; sin productos de refinanciación; sin ingresos estocásticos (los escenarios de estrés son trayectorias definidas por el usuario, no probabilidades); sin impuestos; una sola moneda sin tipo de cambio; el comportamiento entra solo a través de la regla de asignación elegida.",
+}};
+
+let debts = null;
+function uid(){ return "d" + Math.random().toString(36).slice(2,7); }
+function defaultDebts(){ return [
+  {id:"cc", label:"CC", balance:6000, annualRate:0.20, minRule:"fixed", minAmount:150, fee:0},
+  {id:"car", label:"Car", balance:9000, annualRate:0.07, minRule:"fixed", minAmount:280, fee:0},
+  {id:"med", label:"Medical", balance:1800, annualRate:0.12, minRule:"fixed", minAmount:100, fee:0},
+]; }
+
+function el(id){ return document.getElementById(id); }
+function v(id){ return parseFloat(el(id).value) || 0; }
+function fmt(x, d){ return CUR + (Math.abs(x) >= 1000 ? Math.round(x).toLocaleString(lang==="es"?"es-ES":"en-US") : x.toFixed(d ?? 2)); }
+function fmt0(x){ return CUR + Math.round(x).toLocaleString(lang==="es"?"es-ES":"en-US"); }
+function tr(s, o){ return s.replace(/\{(\w+)\}/g, (_,k)=> o && o[k] != null ? o[k] : ("{"+k+"}")); }
+
+function addDebt(){ debts.push({id:uid(), label:"D"+(debts.length+1), balance:2000, annualRate:0.15, minRule:"fixed", minAmount:80, fee:0}); renderDebts(); }
+function delDebt(id){ debts = debts.filter(d=>d.id!==id); renderDebts(); }
+function setDebt(id, field, val){ const d = debts.find(x=>x.id===id); if (!d) return;
+  if (field==="label") d.label = val; else d[field] = parseFloat(val) || 0; }
+
+function renderDebts(){
+  const t = T[lang];
+  el("debtRows").innerHTML = debts.map(d=>`
+   <div class="row" style="align-items:flex-end;margin-top:8px">
+    <div style="flex:1.2"><label>${t.dId}</label><input value="${d.label}" oninput="setDebt('${d.id}','label',this.value)"></div>
+    <div><label>${t.dBal}</label><input type="number" min="0" step="100" value="${d.balance}" oninput="setDebt('${d.id}','balance',this.value)"></div>
+    <div><label>${t.dRate}</label><input type="number" min="0" max="99" step="0.1" value="${(d.annualRate*100).toFixed(1)}" oninput="setDebt('${d.id}','annualRate',this.value/100)"></div>
+    <div><label>${t.dMin}</label><input type="number" min="0" step="10" value="${d.minAmount}" oninput="setDebt('${d.id}','minAmount',this.value)"></div>
+    <div style="flex:none"><button class="delbt" onclick="delDebt('${d.id}')" title="remove">×</button></div>
+   </div>`).join("");
+  el("bAdd").textContent = t.add;
+}
+function onStrategy(){
+  const s = el("strategy").value;
+  el("customBox").style.display = s==="custom" ? "block" : "none";
+  el("hStrat").textContent = T[lang].stratHints[s];
+}
+
+function buildInput(strategy){
+  return {
+    horizon: Math.max(1, Math.round(v("horizon"))),
+    income: v("income"), expenses: v("expenses"),
+    initialLiquidity: v("liq0"), targetLiquidity: v("liqStar"),
+    interestConvention: "nominal",
+    debts: debts.map(d=>({id:d.id, label:d.label, balance:d.balance, annualRate:d.annualRate,
+                          minRule:"fixed", minAmount:d.minAmount, fee:d.fee||0})),
+    repayment: strategy==="custom" ? {strategy, customShare:v("kappa")} :
+               strategy==="liquidity-first" ? {strategy, liquidityTarget:v("liqStar")} : {strategy},
+  };
+}
+
+function runStrategy(s){ try { return BreatherEngine.run(buildInput(s)); } catch(e){ return null; } }
+
+function svgLines(svg, W, H, series, opts){
+  // series: [{name,color,dash,data:[y0..yT]}], data[0] = t0 value
+  const padL=58, padR=12, padT=12, padB=24;
+  const all = series.flatMap(s=>s.data);
+  let ymax = Math.max(...all, 1), ymin = Math.min(...all, 0);
+  if (opts && opts.zeroFloor) ymin = 0;
+  const span = ymax - ymin || 1; ymax += span*0.06;
+  const n = Math.max(...series.map(s=>s.data.length)) - 1;
+  const X = i => padL + (W-padL-padR) * i / n;
+  const Y = y => padT + (H-padT-padB) * (1 - (y - ymin) / (ymax - ymin));
+  let g = "";
+  const ticks = 4;
+  for (let k=0;k<=ticks;k++){
+    const val = ymin + (ymax-ymin)*k/ticks, yy = Y(val);
+    g += `<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="#e2ddd4" stroke-width="1"/>` +
+         `<text x="${padL-6}" y="${yy+4}" text-anchor="end" font-size="10" fill="#8a857c">${Math.round(val/1000)}k</text>`;
+  }
+  for (let i=0;i<=n;i+=Math.max(1,Math.round(n/6))){
+    g += `<text x="${X(i)}" y="${H-7}" text-anchor="middle" font-size="10" fill="#8a857c">${i}</text>`;
+  }
+  for (const s of series){
+    let d0 = "";
+    for (let i=0;i<s.data.length;i++) d0 += (i? "L":"M") + X(i).toFixed(1) + " " + Y(s.data[i]).toFixed(1) + " ";
+    g += `<path d="${d0}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash?`stroke-dasharray="${s.dash}"`:""}/>`;
+  }
+  svg.innerHTML = g;
+}
+
+function go(){
+  const t = T[lang];
+  const sel = el("strategy").value;
+  const out = runStrategy(sel);
+  const warns = [];
+  el("warnZone").innerHTML = "";
+  if (!out){
+    const errs = BreatherEngine.validate(buildInput(sel));
+    el("warnZone").innerHTML = `<div class="warnbox"><b>${t.warn}:</b> ${errs.map(e=>e.replace(/</g,"&lt;")).join("; ")}</div>`;
+    return;
+  }
+  if (out.indicators.debtFreePeriod === null) warns.push(tr(t.notFree,{T:out.meta.horizon}));
+  if (out.indicators.periodsWithShortfall>0) warns.push(tr(t.below,{n:out.indicators.periodsWithShortfall, c:fmt0(out.series.reduce((s,p)=>s+p.withdrawal,0))}));
+  if (out.indicators.periodsReserveDepleted>0) warns.push(tr(t.unfunded,{n:out.indicators.periodsReserveDepleted}));
+  if (warns.length) el("warnZone").innerHTML = warns.map(w=>`<div class="warnbox"><b>${t.warn}:</b> ${w}</div>`).join("");
+
+  // KPIs (all values straight from the engine output)
+  const I = out.indicators;
+  const dur = I.debtFreePeriod===null ? t.never :
+              (I.debtFreePeriod>=12 ? tr(t.y,{n:Math.floor(I.debtFreePeriod/12),m:I.debtFreePeriod%12}) : tr(t.at,{n:I.debtFreePeriod}));
+  const kpis = [
+    [t.kpis.int, fmt0(I.totalInterest), I.totalInterest>0 && sel==="minimum"],
+    [t.kpis.dur, dur, I.debtFreePeriod===null],
+    [t.kpis.rem, fmt0(I.debtFinal), I.debtFinal>1],
+    [t.kpis.pmt, fmt0(I.totalPayments), false],
+    [t.kpis.lmin, fmt0(I.liquidityMinimum), I.periodsReserveDepleted>0],
+    [t.kpis.lavg, fmt0(I.liquidityAverage), false],
+    [t.kpis.tgt, I.targetLiquidity>0 ? (I.periodsToTarget===null ? "—" : (I.periodsToTarget===0?t.yes:tr(t.at,{n:I.periodsToTarget}))) : "—", false],
+    [t.kpis.short, String(I.periodsWithShortfall), I.periodsWithShortfall>0],
+  ];
+  el("kpis").innerHTML = kpis.map(([tt,vv,w])=>`<div class="kpi ${w?"warn":""}"><div class="v">${vv}</div><div class="t">${tt}</div></div>`).join("");
+
+  // chart 1: total debt + reserve + target line
+  const debtSeries = [0]; const liqSeries = [out.meta.horizon>=1 ? undefined : 0];
+  let td = I.debtInitial; debtSeries[0] = td;
+  out.series.forEach((p,i)=>{ debtSeries[i+1] = p.debts.reduce((s,d)=>s+d.closing,0) + p.debts.filter(d=>d.closing<=0).length*0; });
+  const liq = [I.liquidityInitial]; out.series.forEach((p,i)=> liq[i+1] = p.liquidityClosing);
+  const tgt = new Array(liq.length).fill(I.targetLiquidity);
+  svgLines(el("svgDebt"), 660, 300, [
+    {name:"debt", color:"#d90500", data:debtSeries},
+    {name:"liq", color:"#1f6f4a", data:liq},
+    {name:"target", color:"#8a857c", dash:"5,4", data:tgt},
+  ], {zeroFloor:true});
+  el("legDebt").innerHTML = `<span><i style="background:#d90500"></i>${t.legDebt}</span><span><i style="background:#1f6f4a"></i>${t.legLiq}</span><span><i style="background:#8a857c"></i>${t.legMin}</span>`;
+
+  // chart 2: allocation stacks (minimums+extra vs to-liquidity)
+  const mins=[0], extra=[0], toL=[0];
+  out.series.forEach(p=>{ mins.push(p.debts.reduce((s,d)=>s+d.minimum,0)); extra.push(p.toExtraRepayment); toL.push(p.toLiquidity); });
+  svgLines(el("svgLiq"), 660, 260, [
+    {name:"min", color:"#3b5b8c", data:mins},
+    {name:"q", color:"#d90500", data:extra},
+    {name:"a", color:"#1f6f4a", data:toL},
+  ], {zeroFloor:true});
+  el("legLiq").innerHTML = `<span><i style="background:#3b5b8c"></i>${t.kpis.pmt}</span><span><i style="background:#d90500"></i>Q_t</span><span><i style="background:#1f6f4a"></i>A_t</span>`;
+
+  // comparison table — same initial state, five runs
+  const rows = ["minimum","avalanche","snowball","liquidity-first","custom"].map(s=>{
+    const o = runStrategy(s);
+    return o ? {s, i:o.indicators} : null; }).filter(Boolean);
+  el("compTable").innerHTML = "<tr>" + t.compCols.map(c=>`<th>${c}</th>`).join("") + "</tr>" +
+    rows.map(r=>`<tr${r.s===sel?' style="font-weight:700;background:var(--bg)"':""}>
+      <td>${t["o"+({avalanche:"Ava",snowball:"Sno","liquidity-first":"LF",custom:"Cus",minimum:"Min"})[r.s]]}</td>
+      <td>${fmt0(r.i.totalInterest)}</td><td>${r.i.debtFreePeriod===null?"—":r.i.debtFreePeriod}</td>
+      <td>${fmt0(r.i.liquidityMinimum)}</td><td>${r.i.periodsWithShortfall}</td><td>${fmt0(r.i.debtFinal)}</td></tr>`).join("");
+  el("hComp").textContent = t.stratHints[sel];
+
+  // per-debt summary from engine series
+  const agg = {};
+  out.series.forEach(p=>p.debts.forEach(d=>{
+    const a = agg[d.id] || (agg[d.id] = {interest:0, paid:0, payoff:null, initial:0, closing:d.balance});
+    a.closing = d.closing;
+    a.interest += d.interest; a.paid += d.payment;
+    if (a.initial===0) a.initial = d.opening;
+    if (d.closing<=1e-9 && a.payoff===null) a.payoff = p.t;
+  }));
+  el("schedTable").innerHTML = "<tr>" + t.th.map(h=>`<th>${h}</th>`).join("") + "</tr>" +
+    debts.map(d=>{ const a = agg[d.id]||{interest:0,paid:0,payoff:null,closing:d.balance};
+      const closing = I.perDebtPayoff[d.id]!==null && I.perDebtPayoff[d.id]!==undefined ? 0 : (a.closing!==undefined? a.closing : 0);
+      return `<tr><td>${d.label}</td><td>${fmt0(d.balance)}</td><td>${fmt0(a.interest)}</td>
+      <td>${I.perDebtPayoff[d.id]===null? "—" : I.perDebtPayoff[d.id]}</td><td>${fmt0(closing)}</td></tr>`;}).join("");
+  el("bRun").textContent = t.run;
+}
+
+function setStrings(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  el("hTitle").textContent = t.title; el("hSub").textContent = t.sub;
+  el("introTxt").textContent = t.intro; el("tHouse").textContent = t.house;
+  el("lInc").textContent = t.inc; el("lExp").textContent = t.exp;
+  el("lLiq").textContent = t.liq; el("lTarget").textContent = t.target;
+  el("lHor").textContent = t.hor; el("hHouse").textContent = t.houseHint;
+  el("tDebts").textContent = t.debts; el("tStrat").textContent = t.strat;
+  el("lStrat").textContent = t.stratL; el("lKappa").textContent = t.kappa;
+  el("oAva").textContent = t.oAva; el("oSno").textContent = t.oSno;
+  el("oLF").textContent = t.oLF; el("oCus").textContent = t.oCus; el("oMin").textContent = t.oMin;
+  el("bRun").textContent = t.run; el("bReset").textContent = t.reset;
+  el("tKpi").textContent = t.kpi; el("tComp").textContent = t.comp; el("tSch").textContent = t.sched;
+  el("tCh1").textContent = t.ch1; el("tCh2").textContent = t.ch2;
+  el("tMeth").textContent = t.meth; el("methTxt").textContent = t.methTxt; el("methLink").textContent = t.methLink;
+  el("tLim").textContent = t.lim; el("limTxt").textContent = t.limTxt;
+  onStrategy(); renderDebts();
+}
+function setLang(l){ lang=l; el("len").classList.toggle("on", l==="en"); el("les").classList.toggle("on", l==="es"); setStrings(); go(); }
+function resetDefaults(){
+  el("income").value=4200; el("expenses").value=3300; el("liq0").value=1000; el("liqStar").value=1500;
+  el("horizon").value=60; el("strategy").value="avalanche"; el("kappa").value=1;
+  debts = defaultDebts(); setStrings(); go();
+}
+debts = defaultDebts();
+setStrings();
+go();
+</script>
+</body>
+</html>

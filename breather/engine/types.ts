@@ -1,5 +1,5 @@
 export type InterestConvention = "nominal" | "effective";
-export type MinRule = "fixed" | "percent" | "schedule";
+export type MinRule = "fixed" | "percent" | "schedule" | "level";
 export type Strategy = "minimum" | "avalanche" | "snowball" | "custom" | "liquidity-first";
 export type SecondaryStrategy = Exclude<Strategy, "minimum" | "liquidity-first">;
 
@@ -13,6 +13,7 @@ export interface DebtInput {
   minPercent?: number;        // percent rule
   minFloor?: number;          // optional absolute floor for percent rule
   minSchedule?: number[];     // schedule rule (monthly, 1-based t -> index t-1)
+  termMonths?: number;        // level rule: contractual term n (maturity at t0+n)
   fee?: number;               // periodic fee f_i (monthly), default 0
 }
 
@@ -78,9 +79,14 @@ export interface PeriodState {
   debts: DebtPeriodState[];
 }
 
+export interface MaturityInfo {
+  period: number;              // t where maturity date was reached (termMonths elapsed)
+  balanceDue: number;          // unpaid balance at maturity (0 if cleared)
+}
+
 export interface ModelOutput {
   meta: {
-    model: "credit";
+    model: "breather";
     version: string;
     currency: string;
     horizon: number;
@@ -98,6 +104,9 @@ export interface ModelOutput {
     avgInterestCostAnnual: number;
     debtFreePeriod: number | null;
     perDebtPayoff: Record<string, number | null>;
+    /* level-rule debts that reached contractual maturity still owing: the
+       model reports the residual as due; refinancing/new borrowing is not assumed */
+    perDebtMaturity: Record<string, MaturityInfo | null>;
     periodsWithShortfall: number;
     periodsReserveDepleted: number;
     liquidityInitial: number;

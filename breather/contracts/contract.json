@@ -1,7 +1,7 @@
 {
-  "model": "credit",
+  "model": "breather",
   "version": "1.0.0",
-  "description": "Credit v1.0 input/output contract (Data Inquiry Models). Engine: engine/engine.ts (pure ESM/TS, zero dependencies, no DOM). The same schema drives validation and the future UI form generation.",
+  "description": "Breather v1.0 input/output contract (Data Inquiry Models). Engine: engine/engine.ts (pure ESM/TS, zero dependencies, no DOM). The same schema drives validation and the future UI form generation.",
   "execution": { "deterministic": true, "randomSeed": null, "arithmetic": "IEEE-754 double" },
   "input": {
     "horizon": { "type": "integer", "unit": "months", "min": 1, "max": 1200, "required": true },
@@ -47,7 +47,7 @@
     "meta": { "currency": { "type": "string", "default": "USD" }, "label": { "type": "string" }, "scenarioName": { "type": "string" } }
   },
   "output": {
-    "meta": { "model": "credit", "version": "string", "currency": "string", "horizon": "integer", "strategy": "string", "interestConvention": "string", "deterministic": true },
+    "meta": { "model": "breather", "version": "string", "currency": "string", "horizon": "integer", "strategy": "string", "interestConvention": "string", "deterministic": true },
     "warnings": "array<string> — shortfalls, unfunded deficits, debts not cleared within horizon (no extrapolation)",
     "indicators": {
       "debtInitial": "currency", "debtFinal": "currency",

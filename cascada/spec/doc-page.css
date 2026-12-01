@@ -1,0 +1,75 @@
+/* Data Inquiry — methodological document page style.
+   Aligned with the site design tokens (source/style.css): Spectral serif body,
+   sans headings, red accent #d90500, 42rem column, light/dark. */
+:root {
+  --bg: #ffffff; --card: #ffffff; --surface: #f6f5f2;
+  --ink: #242423; --muted: #757575; --faint: #a8a8a2; --line: #e5e4e0;
+  --brand: #d90500; --brand-2: #b20404; --brand-soft: rgba(217, 5, 0, 0.08);
+  --serif: "Spectral", Georgia, "Times New Roman", serif;
+  --sans: "SF Pro Display", -apple-system, system-ui, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --maxw: 42rem;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#17171a; --card:#1e1e22; --surface:#222226; --ink:#e8e6e3;
+          --muted:#a3a29d; --faint:#77766f; --line:#34343a;
+          --brand:#ff453d; --brand-2:#ff6a63; --brand-soft:rgba(255,69,61,.12); }
+}
+* { box-sizing: border-box; }
+html { font-size: 17px; }
+body {
+  margin: 0 auto; padding: 0 1.25rem 4rem; max-width: var(--maxw);
+  background: var(--bg); color: var(--ink);
+  font-family: var(--serif); line-height: 1.62;
+}
+header.site {
+  display: flex; align-items: baseline; gap: .6rem;
+  border-bottom: 1px solid var(--line);
+  margin: 0 -1.25rem 2.2rem; padding: .9rem 1.25rem;
+  font-family: var(--sans); font-size: .85rem;
+}
+header.site .logo { color: var(--brand); font-weight: 700; letter-spacing: .02em; text-decoration: none; }
+header.site .crumb { color: var(--muted); }
+header.site .crumb a { color: var(--muted); text-decoration: none; }
+header.site .crumb a:hover { color: var(--brand-2); text-decoration: underline; }
+h1, h2, h3, h4 { font-family: var(--sans); line-height: 1.25; color: var(--ink); }
+h1 { font-size: 1.75rem; margin: 0 0 .3rem; }
+h2 { font-size: 1.25rem; margin: 2.4em 0 .6em; padding-top: .8em; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin: 1.8em 0 .4em; }
+h4 { font-size: .95rem; }
+.subtitle, header p.subtitle { font-family: var(--sans); color: var(--muted); font-size: .95rem; margin: 0 0 1.4rem; }
+p.author, p.date { font-family: var(--sans); color: var(--muted); font-size: .85rem; margin: .1rem 0; }
+a { color: var(--brand-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+#TOC {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: .9rem 1.3rem; margin: 1.6rem 0 2.2rem;
+  font-family: var(--sans); font-size: .84rem; line-height: 1.75;
+}
+#TOC > ul { margin: 0; padding-left: 1.1rem; }
+#TOC ul { padding-left: 1.1rem; }
+#TOC > p, #TOC > header { font-weight: 700; margin: 0 0 .3rem; }
+table { border-collapse: collapse; width: 100%; margin: 1.1rem 0; font-size: .88rem;
+        font-family: var(--sans); }
+th, td { text-align: left; padding: .42rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+tbody tr:last-child td { border-bottom: none; }
+code { font-family: var(--mono); font-size: .85em; background: var(--surface);
+       padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+      padding: .8rem 1rem; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1.2rem 0; padding: .2rem 1.1rem; border-left: 3px solid var(--brand);
+             color: var(--muted); background: var(--brand-soft); border-radius: 0 8px 8px 0; }
+.csl-entry, div.csl-entry-list dl dd { margin-bottom: .6em; }
+div.csl-entry-list dl { margin: 0; }
+div.csl-entry-list dt { display: none; }
+div.references, #refs { font-size: .86rem; }
+hr { border: none; border-top: 1px solid var(--line); margin: 2.4rem 0; }
+figure { margin: 1.4rem 0; }
+figcaption { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+footer.site { margin-top: 3.4rem; border-top: 1px solid var(--line); padding-top: 1rem;
+              font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+@media print { header.site, footer.site, #TOC { display: none; } body { max-width: none; } }

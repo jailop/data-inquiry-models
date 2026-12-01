@@ -1,4 +1,4 @@
-// Credit engine tests — spec block I (validation & verification).
+// Breather engine tests — spec block I (validation & verification).
 // Run: node --test tests/   (Node 24 strips TS types natively)
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -282,4 +282,61 @@ test("validation rejects bad inputs", () => {
   assert.ok(validate(base({ debts: [{ id: "a", balance: 1, annualRate: -0.1, minRule: "fixed", minAmount: 1 }] })).length > 0);
   assert.ok(validate(base({ debts: [{ id: "a", balance: 1, annualRate: 0.1, minRule: "percent", minPercent: 5 }] })).length > 0);
   assert.equal(validate(base({})).length, 0);
+});
+
+// ---------- per-debt term & level amortization (contractual maturity) ----------
+
+import { levelPayment } from "../engine/engine.ts";
+
+test("level payment: 12k @ 6%/yr over 24m clears exactly at term", () => {
+  const rm = 0.06 / 12, n = 24, b0 = 12000;
+  const p = levelPayment(b0, rm, n);
+  // simulate applying p each month with interest -> ~0
+  let b = b0; for (let t = 0; t < n; t++) b = b * (1 + rm) - p;
+  assert.ok(Math.abs(b) < 1e-6, `residual ${b} should be ~0`);
+});
+test("level payment: zero-rate case is simple principal split", () => {
+  assert.ok(Math.abs(levelPayment(1200, 0, 12) - 100) < 1e-9);
+});
+
+test("level-rule debt self-amortizes to zero within its term", () => {
+  const out = run(base({
+    horizon: 30, income: 2000, expenses: 0, initialLiquidity: 0,
+    debts: [{ id: "loan", balance: 12000, annualRate: 0.06, minRule: "level", termMonths: 24 }],
+    repayment: { strategy: "minimum" },
+  }));
+  assert.equal(out.indicators.perDebtPayoff["loan"], 24, "clears exactly at term");
+  assert.equal(out.indicators.debtFreePeriod, 24);
+  // interest ≈ 12000*((1+rm)^24-1) - 24*p*avg; sanity: 0 < interest < 12000*0.06*2
+  assert.ok(out.indicators.totalInterest > 300 && out.indicators.totalInterest < 1500);
+});
+
+test("too-short term -> balloon residual due at maturity, reported not financed", () => {
+  // 12000 over 6 months at 6%: level payment is huge; here capacity can't cover it
+  // -> use fixed tiny minimum so it can't clear, and a term that forces balloon due
+  const out = run(base({
+    horizon: 12, income: 500, expenses: 0, initialLiquidity: 0,
+    debts: [{ id: "card", balance: 12000, annualRate: 0.18, minRule: "fixed", minAmount: 100, termMonths: 6 }],
+    repayment: { strategy: "minimum" },
+  }));
+  // at t=6 the residual becomes due (m = accrued); but 500/mo can't pay ~11k -> shortfall
+  assert.ok(out.indicators.perDebtMaturity["card"], "maturity event recorded");
+  assert.equal(out.indicators.perDebtMaturity["card"]!.period, 6);
+  assert.ok(out.indicators.perDebtMaturity["card"]!.balanceDue > 0 || out.indicators.periodsWithShortfall > 0);
+  assert.ok(out.warnings.some((w: string) => /maturity|balloon|not fully repaid/.test(w)));
+});
+
+test("termMonths beyond horizon -> no maturity event within T (no extrapolation)", () => {
+  const out = run(base({
+    horizon: 12, income: 1000, expenses: 0, initialLiquidity: 0,
+    debts: [{ id: "x", balance: 5000, annualRate: 0.1, minRule: "fixed", minAmount: 100, termMonths: 60 }],
+    repayment: { strategy: "minimum" },
+  }));
+  assert.equal(out.indicators.perDebtMaturity["x"], null);
+});
+
+test("validation: level rule requires termMonths; bad term rejected", () => {
+  assert.ok(validate(base({ debts: [{ id: "a", balance: 100, annualRate: 0.1, minRule: "level" as any }] })).length > 0);
+  assert.ok(validate(base({ debts: [{ id: "a", balance: 100, annualRate: 0.1, minRule: "fixed", minAmount: 10, termMonths: 0 }] })).length > 0);
+  assert.equal(validate(base({ debts: [{ id: "a", balance: 100, annualRate: 0.1, minRule: "level", termMonths: 12 }] })).length, 0);
 });

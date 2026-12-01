@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Credit engine CLI — JSON input (stdin or file) -> JSON output (stdout).
+// Breather engine CLI — JSON input (stdin or file) -> JSON output (stdout).
 // Usage: credit-cli [-i input.json]   |   node cli.ts < input.json
 // Exit 0 on success, 2 on validation error (issues printed as JSON).
 import { readFileSync } from "node:fs";

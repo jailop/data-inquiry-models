@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Credit model documentation: credit.md + refs.bib -> credit.html + credit.pdf
+# Breather model documentation: breather.md + refs.bib -> breather.html + breather.pdf
 # Pipeline (Data Inquiry standard): pandoc --citeproc -> standalone HTML (MathJax),
 # pandoc --citeproc -> LaTeX -> xelatex -> PDF.
 set -euo pipefail
@@ -8,15 +8,15 @@ cd "$(dirname "$0")"
 CSL=chicago-author-date.csl
 
 echo "[1/2] HTML (citeproc + MathJax)"
-pandoc credit.md \
+pandoc breather.md \
   --standalone \
   --citeproc --bibliography=refs.bib --csl="$CSL" \
   --mathjax --toc --toc-depth=2 \
-  --metadata title="Credit — Household Debt Repayment and Liquidity Model" \
-  -o credit.html
+  --metadata title="Breather — Household Debt Repayment and Liquidity Model" \
+  -o breather.html
 
 echo "[2/2] PDF (pandoc -> LaTeX -> xelatex)"
-pandoc credit.md \
+pandoc breather.md \
   --pdf-engine=xelatex \
   --citeproc --bibliography=refs.bib --csl="$CSL" \
   --toc --toc-depth=2 \
@@ -26,7 +26,7 @@ pandoc credit.md \
   -V fontsize=10pt \
   -V colorlinks=true \
   -V linkcolor=blue \
-  -o credit.pdf
+  -o breather.pdf
 
 echo "done:"
-ls -la credit.html credit.pdf
+ls -la breather.html breather.pdf

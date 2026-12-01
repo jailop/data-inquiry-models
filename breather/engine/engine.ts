@@ -7,7 +7,7 @@ export const MODEL_VERSION = "1.0.0";
 const EPS = 1e-9;
 
 /**
- * Credit engine — deterministic household debt/liquidity simulator.
+ * Breather engine — deterministic household debt/liquidity simulator.
  * Implements spec sections 4–7 (credit.md blocks D/E). Pure function:
  * identical inputs produce identical outputs; no randomness, no clock,
  * no DOM (spec 9.4 separation requirements).
@@ -34,6 +34,8 @@ export function validate(input: ModelInput): string[] {
     if (!Number.isFinite(d.balance) || d.balance < 0) e.push(`debt ${d.id}: balance must be >= 0`);
     if (!Number.isFinite(d.annualRate) || d.annualRate < 0) e.push(`debt ${d.id}: annualRate must be >= 0`);
     if (d.fee != null && (!Number.isFinite(d.fee) || d.fee < 0)) e.push(`debt ${d.id}: fee must be >= 0`);
+    if (d.termMonths != null && (!Number.isInteger(d.termMonths) || d.termMonths < 1))
+      e.push(`debt ${d.id}: termMonths must be an integer >= 1`);
     if (d.minRule === "fixed") {
       if (d.minAmount == null || d.minAmount < 0) e.push(`debt ${d.id}: fixed rule needs minAmount >= 0`);
     } else if (d.minRule === "percent") {
@@ -45,6 +47,8 @@ export function validate(input: ModelInput): string[] {
         e.push(`debt ${d.id}: schedule rule needs a non-empty array`);
       else if (d.minSchedule.some((v) => !Number.isFinite(v) || v < 0))
         e.push(`debt ${d.id}: schedule values must be >= 0`);
+    } else if (d.minRule === "level") {
+      if (d.termMonths == null) e.push(`debt ${d.id}: level rule needs termMonths (contractual term)`);
     } else e.push(`debt ${d.id}: unknown minRule "${d.minRule}"`);
   }
   const r = input.repayment;
@@ -78,11 +82,19 @@ function monthlyRate(annual: number, conv: InterestConvention): number {
   return conv === "effective" ? Math.pow(1 + annual, 1 / 12) - 1 : annual / 12;
 }
 
+/** Level (fully amortizing) payment that clears B0 over n months at periodic rate rm. */
+export function levelPayment(b0: number, rm: number, n: number): number {
+  if (n <= 0) return b0;
+  if (rm <= EPS) return b0 / n;
+  return (b0 * rm) / (1 - Math.pow(1 + rm, -n));
+}
+
 /** Contractual minimum m_{i,t}, capped at the accrued payoff amount B'_{i,t} (spec D.3). */
-function minimumFor(d: DebtInput, t: number, accrued: number): number {
+function minimumFor(d: DebtInput, t: number, accrued: number, rm: number): number {
   if (accrued <= EPS) return 0;
   let m = 0;
   if (d.minRule === "fixed") m = d.minAmount ?? 0;
+  else if (d.minRule === "level") m = levelPayment(d.balance, rm, d.termMonths ?? 0);
   else if (d.minRule === "percent") {
     m = accrued * (d.minPercent ?? 0);
     if (d.minFloor != null) m = Math.max(m, d.minFloor);
@@ -136,7 +148,7 @@ function allocateWeights(pool: number, order: DebtPeriodState[], rem: Record<str
 
 export function run(input: ModelInput): ModelOutput {
   const errors = validate(input);
-  if (errors.length) throw new Error("Credit model: invalid input\n - " + errors.join("\n - "));
+  if (errors.length) throw new Error("Breather model: invalid input\n - " + errors.join("\n - "));
 
   const conv: InterestConvention = input.interestConvention ?? "nominal";
   const T = Math.floor(input.horizon);
@@ -148,7 +160,10 @@ export function run(input: ModelInput): ModelOutput {
 
   const B: Record<string, number> = {};
   const payoff: Record<string, number | null> = {};
-  for (const d of input.debts) { B[d.id] = d.balance; payoff[d.id] = d.balance <= EPS ? 0 : null; }
+  const maturity: Record<string, { period: number; balanceDue: number } | null> = {};
+  for (const d of input.debts) {
+    B[d.id] = d.balance; payoff[d.id] = d.balance <= EPS ? 0 : null; maturity[d.id] = null;
+  }
 
   let L = input.initialLiquidity;
   const series: PeriodState[] = [];
@@ -182,7 +197,10 @@ export function run(input: ModelInput): ModelOutput {
       const interest = opening * monthlyRate(d.annualRate, conv);
       const fee = d.fee ?? 0;
       const accrued = opening + interest + fee;
-      const m = minimumFor(d, t, accrued);
+      const rm = monthlyRate(d.annualRate, conv);
+      let m = minimumFor(d, t, accrued, rm);
+      // contractual maturity: the residual balance becomes due at t = termMonths
+      if (d.termMonths != null && t >= d.termMonths) m = accrued;
       M += m;
       rem[d.id] = accrued;
       live.push({ id: d.id, opening, interest, fee, payment: 0, minimum: m, additional: 0, closing: accrued });
@@ -198,6 +216,13 @@ export function run(input: ModelInput): ModelOutput {
       const funds = Math.max(0, F + W);
       payRatio = M > EPS ? Math.min(1, funds / M) : 1;
       nShort++;
+    }
+
+    // record contractual maturity events (residual due at term; spec D.3/D.7)
+    for (const st of live) {
+      const d = input.debts.find(x => x.id === st.id)!;
+      if (d.termMonths != null && t === d.termMonths && st.opening + st.interest + st.fee > EPS && maturity[st.id] === null)
+        maturity[st.id] = { period: t, balanceDue: 0 }; // balanceDue finalized after payments below
     }
 
     // pay contractual minimums (scaled only when truly infeasible — reported, never hidden)
@@ -254,6 +279,8 @@ export function run(input: ModelInput): ModelOutput {
       st.paidOffAt = st.closing <= EPS ? t : undefined;
       B[st.id] = st.closing;
       if (st.closing <= EPS && payoff[st.id] === null) payoff[st.id] = t;
+      if (maturity[st.id] !== null && maturity[st.id]!.period === t && maturity[st.id]!.balanceDue === 0)
+        maturity[st.id] = { period: t, balanceDue: st.closing };
       periodInterest += st.interest;
       periodPayments += st.payment;
       totalInterest += st.interest;
@@ -289,6 +316,8 @@ export function run(input: ModelInput): ModelOutput {
   if (nDepleted > 0) warnings.push(`${nDepleted} period(s) with unfunded deficit after full reserve drawdown`);
   const notCleared = input.debts.filter((d) => payoff[d.id] === null).map((d) => d.id);
   if (notCleared.length) warnings.push(`debts not fully repaid within horizon: ${notCleared.join(", ")} (no extrapolation beyond T)`);
+  const matured = input.debts.filter((d) => maturity[d.id] !== null && maturity[d.id]!.balanceDue > EPS).map((d) => `${d.id}: ${maturity[d.id]!.balanceDue.toFixed(2)} due at month ${maturity[d.id]!.period}`);
+  if (matured.length) warnings.push(`contractual maturity reached with unpaid residual (balloon due; refinancing is not simulated): ${matured.join("; ")}`);
   if (series.length && Math.abs(totalPrincipal - (input.debts.reduce((s, d) => s + d.balance, 0) - Object.values(B).reduce((s, v) => s + v, 0))) > 0.01)
     warnings.push("principal conservation check deviation");
 
@@ -301,7 +330,7 @@ export function run(input: ModelInput): ModelOutput {
 
   return {
     meta: {
-      model: "credit", version: MODEL_VERSION, currency: input.meta?.currency ?? "USD",
+      model: "breather", version: MODEL_VERSION, currency: input.meta?.currency ?? "USD",
       horizon: T, strategy: rc.strategy, interestConvention: conv, deterministic: true,
     },
     warnings,
@@ -311,6 +340,7 @@ export function run(input: ModelInput): ModelOutput {
       avgInterestCostAnnual: avgOpening > EPS && T > 0 ? (totalInterest / avgOpening) * (12 / T) : 0,
       debtFreePeriod: allPaid ? Math.max(...input.debts.map((d) => payoff[d.id] as number)) : null,
       perDebtPayoff: payoff,
+      perDebtMaturity: maturity,
       periodsWithShortfall: nShort,
       periodsReserveDepleted: nDepleted,
       liquidityInitial: input.initialLiquidity, liquidityFinal: L,

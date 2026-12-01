@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Data Inquiry" />
   <meta name="dcterms.date" content="2026-12-01" />
-  <title>Credit — Household Debt Repayment and Liquidity Model</title>
+  <title>Breather — Household Debt Repayment and Liquidity Model</title>
   <style>
     html {
       color: #1a1a1a;
@@ -193,7 +193,7 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Credit — Household Debt Repayment and Liquidity
+<h1 class="title">Breather — Household Debt Repayment and Liquidity
 Model</h1>
 <p class="subtitle">Household Debt Repayment and Liquidity Model
 (Methodological Specification, v1.0)</p>
@@ -370,7 +370,7 @@ References</a></li>
 <tbody>
 <tr>
 <td><strong>Model name</strong></td>
-<td>Credit</td>
+<td>Breather</td>
 </tr>
 <tr>
 <td><strong>Full title</strong></td>
@@ -410,7 +410,7 @@ References</a></li>
 </tr>
 </tbody>
 </table>
-<p>This document describes the Credit model independently of any
+<p>This document describes the Breather model independently of any
 software implementation or user interface. It is the authoritative
 methodological reference: it should be readable without access to source
 code, and it contains enough detail for a technically informed reader to
@@ -448,18 +448,18 @@ or term rule, and that few choose the interest-minimising allocation
 even when it is available <span class="citation"
 data-cites="gathergood2019">(<a href="#ref-gathergood2019"
 role="doc-biblioref">Gathergood et al. 2019</a>)</span>.</p>
-<p>The tension the Credit model is built around is therefore not merely
-<em>which</em> debt to pay first. It is the deeper trade-off between
-<strong>becoming debt-free</strong> and <strong>remaining financially
-resilient while doing so</strong>. Accelerating repayment with cash that
-would otherwise sit in a reserve reduces interest paid, but it thins the
-buffer the household depends on to absorb shocks. The buffer-stock and
-precautionary-saving literature formalises why that buffer has real
-value: when income is uncertain and borrowing is constrained, households
-rationally hold liquid wealth above the level that a
-certainty-equivalent calculation would imply, and the marginal value of
-the last unit of liquidity can exceed the interest saved by applying it
-to debt <span class="citation"
+<p>The tension the Breather model is built around is therefore not
+merely <em>which</em> debt to pay first. It is the deeper trade-off
+between <strong>becoming debt-free</strong> and <strong>remaining
+financially resilient while doing so</strong>. Accelerating repayment
+with cash that would otherwise sit in a reserve reduces interest paid,
+but it thins the buffer the household depends on to absorb shocks. The
+buffer-stock and precautionary-saving literature formalises why that
+buffer has real value: when income is uncertain and borrowing is
+constrained, households rationally hold liquid wealth above the level
+that a certainty-equivalent calculation would imply, and the marginal
+value of the last unit of liquidity can exceed the interest saved by
+applying it to debt <span class="citation"
 data-cites="deaton1991 carroll1997 hubbard1995 carrollkimball2001">(<a
 href="#ref-deaton1991" role="doc-biblioref">Deaton 1991</a>; <a
 href="#ref-carroll1997" role="doc-biblioref">Carroll 1997</a>; <a
@@ -482,7 +482,7 @@ triggering shock <span class="citation" data-cites="dynan2012">(<a
 href="#ref-dynan2012" role="doc-biblioref">Dynan 2012</a>)</span>. The
 micro decision that aggregates into these outcomes is the monthly
 allocation of repayment capacity between debt and reserve, which is the
-object Credit models directly.</p>
+object Breather models directly.</p>
 <p>Two mechanisms make the allocation non-obvious:</p>
 <ul>
 <li><strong>Minimum payments are designed to defer, not
@@ -514,7 +514,7 @@ tension, which is the behavioural logic behind the model’s
 data-cites="ashraf2006">(<a href="#ref-ashraf2006"
 role="doc-biblioref">Ashraf et al. 2006</a>)</span>.</li>
 </ul>
-<p>Credit does not model preferences or self-control directly; it
+<p>Breather does not model preferences or self-control directly; it
 represents their <em>financial consequences</em> by letting the user
 place cash in a reserve and observe what each repayment rule costs and
 protects.</p>
@@ -539,7 +539,7 @@ balances and reserves?</li>
 </ol>
 <h2 id="b.4.-questions-the-model-does-not-attempt-to-answer">B.4.
 Questions the model does <strong>not</strong> attempt to answer</h2>
-<p>Credit deliberately excludes, in version 1.0: credit-score
+<p>Breather deliberately excludes, in version 1.0: credit-score
 estimation; credit eligibility or loan-approval prediction;
 mortgage-affordability analysis; product or refinancing recommendations;
 the tax treatment of debt; credit-card promotional-rate mechanics;
@@ -552,7 +552,7 @@ allocation rule explicit so the user can judge the trade-off.</p>
 <h1 id="c.-conceptual-framework">C. Conceptual framework</h1>
 <h2 id="c.1.-three-connected-financial-positions">C.1. Three connected
 financial positions</h2>
-<p>Credit represents a household through three state vectors that
+<p>Breather represents a household through three state vectors that
 interact once per month:</p>
 <ol type="1">
 <li><strong>Debt position</strong> — for each liability <span
@@ -635,9 +635,9 @@ amortisation table — is between <strong>debt minimisation</strong> and
 <strong>liquidity preservation</strong>. These objectives coincide only
 when free cash flow is ample; they diverge exactly in the region that
 matters for financial fragility, where <span class="math inline">\(C_t
-\ge 0\)</span> but the reserve is thin. Credit quantifies the divergence
-rather than assuming either objective dominates, mirroring the
-buffer-stock insight that the value of liquidity is not captured by
+\ge 0\)</span> but the reserve is thin. Breather quantifies the
+divergence rather than assuming either objective dominates, mirroring
+the buffer-stock insight that the value of liquidity is not captured by
 net-worth arithmetic alone <span class="citation"
 data-cites="deaton1991 kaplan2014">(<a href="#ref-deaton1991"
 role="doc-biblioref">Deaton 1991</a>; <a href="#ref-kaplan2014"
@@ -1180,7 +1180,7 @@ data-cites="mian2017">Mian et al. (<a href="#ref-mian2017"
 role="doc-biblioref">2017</a>)</span> and <span class="citation"
 data-cites="dynan2012">Dynan (<a href="#ref-dynan2012"
 role="doc-biblioref">2012</a>)</span>) from many households deleveraging
-at once — Credit is a partial-equilibrium, single-household tool.</p>
+at once — Breather is a partial-equilibrium, single-household tool.</p>
 <h2 id="h.5.-geographic-and-regulatory-limits">H.5. Geographic and
 regulatory limits</h2>
 <p>Rate conventions, minimum-payment rules, fee structures, and consumer

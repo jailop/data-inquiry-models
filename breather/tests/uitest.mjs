@@ -1,0 +1,26 @@
+import { JSDOM } from "jsdom";
+import { readFileSync as rf } from "node:fs";
+const o = JSON.parse(rf("/tmp/avalanche_ref.json", "utf8"));
+const html = rf(process.argv[2] || "interface/breather-standalone.html", "utf8").replace('<link rel="stylesheet" href="/style.css">', "");
+const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true });
+const w = dom.window;
+setTimeout(() => {
+  const doc = w.document;
+  const kpi = [...doc.querySelectorAll("#kpis .kpi .v")].map(e => e.textContent);
+  const rows = doc.querySelectorAll("#compTable tr").length - 1;
+  const sched = doc.querySelectorAll("#schedTable tr").length - 1;
+  const paths = doc.querySelectorAll("svg path").length;
+  const expectInt = "$" + Math.round(o.indicators.totalInterest).toLocaleString("en-US");
+  const expectPmt = "$" + Math.round(o.indicators.totalPayments).toLocaleString("en-US");
+  console.log("KPIs:", JSON.stringify(kpi));
+  console.log("rows/comp:", rows, "sched:", sched, "svg paths:", paths);
+  console.log("interest match:", kpi[0] === expectInt, `(${kpi[0]} vs ${expectInt})`);
+  console.log("paid match:", kpi[3] === expectPmt, `(${kpi[3]} vs ${expectPmt})`);
+  console.log("warns:", doc.getElementById("warnZone").textContent.replace(/\s+/g," ").slice(0,90) || "(none)");
+  w.setLang("es");
+  const kpiEs = doc.querySelectorAll("#kpis .kpi .v").length;
+  console.log("ES title:", doc.getElementById("hTitle").textContent.slice(0, 24), "| ES kpis:", kpiEs === kpi.length);
+  const need = o.series.filter(p => p.unfundedDeficit > 0).length;
+  console.log("engine unfunded-deficit periods:", need);
+  process.exit((kpi[0] === expectInt && kpi[3] === expectPmt && rows === 5 && sched === 3 && paths >= 5) ? 0 : 1);
+}, 500);

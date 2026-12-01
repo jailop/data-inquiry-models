@@ -1,5 +1,5 @@
 ---
-title: "Credit — Model Documentation"
+title: "Breather — Model Documentation"
 subtitle: "Household Debt Repayment and Liquidity Model (Methodological Specification, v1.0)"
 author:
   - Data Inquiry
@@ -16,7 +16,7 @@ numbersections: true
 
 | Field | Value |
 |---|---|
-| **Model name** | Credit |
+| **Model name** | Breather |
 | **Full title** | Household Debt Repayment and Liquidity Model |
 | **Document type** | Standalone methodological specification |
 | **Project** | Data Inquiry Models |
@@ -27,7 +27,7 @@ numbersections: true
 | **Responsible organisation** | Data Inquiry |
 | **Author** | Jaime Lopez (Data Inquiry) |
 
-This document describes the Credit model independently of any software
+This document describes the Breather model independently of any software
 implementation or user interface. It is the authoritative methodological
 reference: it should be readable without access to source code, and it contains
 enough detail for a technically informed reader to reproduce the model's
@@ -64,7 +64,7 @@ heuristic rather than an interest-rate or term rule, and that few choose the
 interest-minimising allocation even when it is available
 [@gathergood2019].
 
-The tension the Credit model is built around is therefore not merely *which*
+The tension the Breather model is built around is therefore not merely *which*
 debt to pay first. It is the deeper trade-off between **becoming debt-free**
 and **remaining financially resilient while doing so**. Accelerating repayment
 with cash that would otherwise sit in a reserve reduces interest paid, but it
@@ -87,7 +87,7 @@ falls, propagating shocks through demand [@mian2017]. At the household level,
 a debt overhang can suppress consumption long after the triggering shock
 [@dynan2012]. The micro decision that aggregates into these outcomes is the
 monthly allocation of repayment capacity between debt and reserve, which is the
-object Credit models directly.
+object Breather models directly.
 
 Two mechanisms make the allocation non-obvious:
 
@@ -107,7 +107,7 @@ Two mechanisms make the allocation non-obvious:
   tension, which is the behavioural logic behind the model's *liquidity-first*
   strategy [@ashraf2006].
 
-Credit does not model preferences or self-control directly; it represents their
+Breather does not model preferences or self-control directly; it represents their
 *financial consequences* by letting the user place cash in a reserve and observe
 what each repayment rule costs and protects.
 
@@ -128,7 +128,7 @@ what each repayment rule costs and protects.
 
 ## B.4. Questions the model does **not** attempt to answer
 
-Credit deliberately excludes, in version 1.0: credit-score estimation; credit
+Breather deliberately excludes, in version 1.0: credit-score estimation; credit
 eligibility or loan-approval prediction; mortgage-affordability analysis; product
 or refinancing recommendations; the tax treatment of debt; credit-card
 promotional-rate mechanics; variable interest rates; revolving-credit facility
@@ -142,7 +142,7 @@ rule explicit so the user can judge the trade-off.
 
 ## C.1. Three connected financial positions
 
-Credit represents a household through three state vectors that interact once
+Breather represents a household through three state vectors that interact once
 per month:
 
 1. **Debt position** — for each liability $i$: outstanding principal $B_{i,t}$,
@@ -209,7 +209,7 @@ The model's organising contrast — and the reason it is more than an amortisati
 table — is between **debt minimisation** and **liquidity preservation**. These
 objectives coincide only when free cash flow is ample; they diverge exactly in
 the region that matters for financial fragility, where $C_t \ge 0$ but the
-reserve is thin. Credit quantifies the divergence rather than assuming either
+reserve is thin. Breather quantifies the divergence rather than assuming either
 objective dominates, mirroring the buffer-stock insight that the value of
 liquidity is not captured by net-worth arithmetic alone [@deaton1991;
 @kaplan2014].
@@ -585,7 +585,7 @@ Preferences, self-control, present bias, and the labor-supply response to debt
 are **not** modeled, though they drive observed repayment patterns
 [@shefrin1981; @bursztyn2019; @gathergood2019]. Nor are the macro feedbacks
 (documented in @mian2017 and @dynan2012) from many households deleveraging at
-once — Credit is a partial-equilibrium, single-household tool.
+once — Breather is a partial-equilibrium, single-household tool.
 
 ## H.5. Geographic and regulatory limits
 

@@ -26,7 +26,7 @@ header-includes:
 | Date of this document | 2026-12-01 |
 | Author / organization | Data Inquiry |
 | Category | Household finance --- periodic-contribution accumulation plan with a liquidity floor |
-| Development status | Public interactive version (educational); engine extraction pending |
+| Development status | Public interactive version (educational); standalone engine extracted & verified; UI rewiring pending |
 | Reference implementation | `calcs/cascada.html` (self-contained bilingual ES/EN page, fixed seed 20260424) |
 
 Cascada is an interactive accumulation model: given a periodic saving amount,
@@ -157,6 +157,7 @@ household's currency unit, in nominal terms unless stated otherwise.
 
 | Symbol | Meaning | Default | Range (UI clamp) | Kind |
 |---|---|---|---|---|
+| (cur) | Currency symbol | $ | --- | user, display-only: changes the printed denomination, not any calculation or purchasing-power model |
 | $c$ | Contribution per period | 50 | $\ge 0$ | user |
 | $f$ | Frequency: weekly (52) or monthly (12) periods/yr | weekly | --- | user |
 | $W_0$ | Initial balance | 0 | $\ge 0$ | user |
@@ -243,11 +244,23 @@ $(\sigma_I, \sigma_F, \sigma_B) = (0.159,\ 0.023,\ 0.023)$ and
 $(\lambda_I, \lambda_B, \lambda_F) = (0.72, 0.62, 0.55)$. *Assumed* constants,
 not calibrated on data (see §6.5). Implied correlations are
 $\operatorname{corr}(r_i, r_j) = \lambda_i \lambda_j$: index--bond 0.446,
-index--deposit 0.396, bond--deposit 0.341. The factor is interpretable as a
-common inflation/rates shock hitting all sleeves at once.
+index--deposit 0.396, bond--deposit 0.341. The factor is best read as a
+common rates/market shock hitting all sleeves at once. It is *not* a
+simulated inflation shock: inflation $\pi$ remains a fixed deterministic
+parameter throughout (§6.3), so the common factor is a reduced-device for
+joint nominal-return surprises, not a macroeconomic mechanism.
+
+**Total dispersion.** $\sigma_I = 0.159$ is the *Gaussian component* of the
+index return only. Including the jump, the unconditional standard deviation of
+the mixture in §4.4 is
+$\sqrt{\sigma_I^2 + p_J(1-p_J)\mu_J^2 + p_J\sigma_J^2} = 17.2\%$ (verified
+numerically: 17.15 % on $2\times10^6$ draws). Describing "15.9 % volatility"
+as the full annual dispersion would understate it --- the UI copy now says
+"~17 % including the jump" accordingly.
 
 **Tail jump (additive, index sleeve only).** After the normal draw, with
-probability $p_J = 0.04$,
+probability $p_J = 0.04$ --- an i.i.d. Bernoulli trial per year and per path,
+so jumps are independent across years (no clustering; see §8) ---
 \begin{equation}
 r_I \leftarrow r_I + J, \qquad J \sim \mathcal N(\mu_J, \sigma_J^2),\quad \mu_J = -0.317,\ \sigma_J = 0.08.
 \end{equation}
@@ -284,6 +297,15 @@ the order of 2--4 % relative, disclosed in the UI.
   these are legal, not errors.
 - $W_0 > 0$ with $W_0 < T_0$ places everything in the fund; the overflow rule
   of Section 4.3 applies.
+- Documented edge behaviors (*verified* against the engine,
+  `../verification/edge-cases.js`): $T_0 = 0$ records completion at year 1
+  (the fund is never the binding constraint); $c = W_0 = 0$ yields an all-zero
+  path and the gain-percentage display is guarded to 0 (no division by zero);
+  $H = 1$ with defaults leaves `feDone` = null (target unreachable in one
+  year); an interruption longer than the remaining schedule simply zeroes
+  every later contribution; extreme clamped rates ($r_{\text{idx}} = -5\%$,
+  $\tau = 5\%$) produce finite monotone paths. The strict-zero horizon is
+  not reachable: $H$ clamps to $[1, 40]$.
 
 # Computational methodology {#sec:comp}
 
@@ -336,6 +358,11 @@ $\max(100, 0.08\,W)$ (guard against early-life noise).
   scope-driven.)
 - Fee-free deposit sleeve; TER applied to both fund sleeves. (*Choice*;
   conservative for bank products with maintenance fees.)
+- The emergency-fund volatility $\sigma_F = 0.023$ is interpreted as
+  *uncertainty in the yield earned* on the reserve (deposit-rate risk), not as
+  fluctuations in the nominal value of the reserve itself: a nominal deposit
+  does not fall, but its realized rate varies around $r_F$. (*Choice* of
+  interpretation; it is what the multiplicative update implements.)
 
 ## Behavioral assumptions
 
@@ -402,7 +429,7 @@ as an empirical forecast --- per spec §3.2.7.
 | `feDone` | First year fund target is met | years | Marks the protection/growth boundary (year 2 at defaults, verified). |
 | `pUnder` | $P(\text{final} < C_H)$ | probability | Nominal failure vs contributions. Defaults: **12.8 %** at 10 y (verified). |
 | `pUnderReal` | $P(\text{final}\,\text{in today's money} < \text{PV contributions})$ | probability | The honest failure metric. Defaults: **31.4 %** at 10 y (verified). |
-| `ddMed` | Median max decline of gains from their peak | % of gain | "Typical worst round-trip" --- on gains, not on balance; small denominators early on make it look dramatic at long horizons (−85.8 % at 40 y, verified). |
+| `ddMed` | Median max decline of *gains* from their peak (guard: gain > max(100, 8 % of contributions)) | % of the peak gain | "Typical worst round-trip **of the profit**". This is *not* a conventional portfolio drawdown (peak-to-trough of total value); balances with ongoing contributions rarely show conventional drawdowns, which would make the standard metric misleading here. Small gain denominators make it look dramatic at long horizons (−85.8 % at 40 y, verified). A future version may report both measures side by side. |
 | Real (today's-money) line | Balance deflated by $(1+\pi)^y$ | currency | Purchasing-power view of the base path. |
 
 ## Reading worked reference values (defaults: 50/wk, 10 y, $T_0$=5,000, 80/20, TER 0.2 %) {#sec:ref-vals}
@@ -471,9 +498,11 @@ savings. A one-solver model for a multi-decision life-cycle problem.
 ## Computational
 
 LCG + Box--Muller quality limits; nearest-rank quantiles; fixed seed means
-sampling error cannot be reduced by repetition within the shipped UI; the
-735-line single-file implementation fuses engine and interface (addressed by
-the engine has now been extracted to a dependency-free module (`../engine/cascada.js`) as the first step of the spec §4 separation; the shipped page still runs its inline copy).
+sampling error cannot be reduced by repetition within the shipped UI. The
+engine is now UI-independent (a dependency-free module, `../engine/cascada.js`)
+and machine-verified as such by a no-DOM CI gate (§9, item 10); the remaining
+separation debt is that the *shipped page* still embeds its own inline copy of
+the maths until it is rewired to import the engine.
 
 ## Situations where the model is inappropriate
 
@@ -510,7 +539,10 @@ its two functions verbatim into a headless harness (out-of-band Node runs).
    $\Rightarrow$ 459,014 / 437,841 / 385,139 / 324,665. The 0.75 % fee removes
    **16.1 %** of the 40-year base outcome (in-text claim "~16 %", corrected
    from an earlier "≈ 18 %"; see §9).
-8. **Simulated vs base gap.** Median/base ratio: 0.95 at 10 y, 0.86 at 20 y,
+8. **No simulated-mean output exists.** The Monte-Carlo layer returns
+   quantiles only; the UI KPI formerly labeled "simulated mean" displayed the
+   deterministic total and was relabeled "base scenario (deterministic)"
+   (2026-12-01). Median/base ratio: 0.95 at 10 y, 0.86 at 20 y,
    0.66 at 40 y (verified) --- the compounding drag is horizon-growing, as
    the mixture and periodic-conversion equations in §4.4 imply.
 9. **Known discrepancies / resolved issues** {#sec:known}
@@ -522,8 +554,26 @@ its two functions verbatim into a headless harness (out-of-band Node runs).
      median path (verified) --- behavior, not bug.
    - An assertion harness ships with the consolidated model: `../verification/run-claims.js`
      re-derives every number quoted in this document from the standalone engine
-     `../engine/cascada.js` (39 checks, all passing, 2026-12-01). The site page still
-     runs its inline copy until the switch in `../evaluation.md` (Actions 3--8 open).
+     `../engine/cascada.js` (39 checks, all passing, 2026-12-01).
+10. **Automated verification infrastructure.** The model directory ships a
+    repeatable check chain (`../check.sh`), all green on 2026-12-01:
+    (a) a built-in `node:test` suite (`../tests/engine.test.js`, 9 tests:
+    reproducibility, golden values, boundary clamps, numerical stability);
+    (b) the claim and edge-case harnesses (39 + 21 assertions);
+    (c) a no-DOM CI gate (`../tools/ci-no-dom.js`) proving the engine imports
+    and reproduces the golden 33,960 value in a `vm` context where
+    `document`/`window`/`navigator`/`localStorage` are undefined --- the
+    spec §4.3 independence invariant;
+    (d) a contract-driven validator (`../engine/validate.js`) whose ranges come
+    from `../engine/contract.json`, not duplicated constants;
+    (e) an **out-of-band NumPy cross-check** (`../validation/crosscheck.py`)
+    re-implementing §4 independently of the JS and reproducing the annual-return
+    moments, the deterministic base total, and --- sharing the documented
+    LCG/Box--Muller --- the exact Monte-Carlo median 32,232. Two implementations,
+    one specification, agreement.
+    The remaining open item is rewiring the *shipped page* to import the engine
+    (`../evaluation.md` actions 3, 7--8): the engine is extracted and gated, the
+    page still carries an inline copy.
 
 ## Version history
 
@@ -531,6 +581,6 @@ its two functions verbatim into a headless harness (out-of-band Node runs).
 |---|---|---|
 | 1.0 | 2026-11-27 | Initial public model: waterfall, base path, bands. |
 | 1.1.0 | 2026-11-27 | TER on sleeves; inflation-indexed fund target; annual rebalancing toggle and drift display; contribution-interruption window ($y_0$ rule); additive tail jump replacing clipped lognormal; common-factor correlation; `pUnderReal`, `ddMed`; risk-layer disclosure; seed 20260424. |
-| 1.1.0-copy | 2026-12-01 | Corrected "+6.8 % typical year" → "+6.6 % median / +4.5 % compounded" and "≈ 18 % TER effect" → "~16 %" in ES/EN UI copy. No engine change. |
+| 1.1.0-copy | 2026-12-01 | Corrected "+6.8 % typical year" → "+6.6 % median / +4.5 % compounded", "≈ 18 % TER effect" → "~16 %", "~5.97 % effective mean" → "~6.0 %"; relabeled the first KPI "Central scenario (simulated mean)" → "Base scenario (deterministic)" (it displays the deterministic path --- no simulated mean exists); qualified 15.9 % as the Gaussian volatility component (~17 % including jumps). No engine change. |
 
 # References {#sec:refs}
