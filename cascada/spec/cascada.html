@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Data Inquiry" />
+  <meta name="dcterms.date" content="2026-12-01" />
+  <title>Cascada: Methodology of a Two-Phase Household Saving Model with an Emergency-Fund Floor</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+  
+  
+  
+  <script
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Cascada: Methodology of a Two-Phase Household Saving
+Model with an Emergency-Fund Floor</h1>
+<p class="subtitle">Data Inquiry Models — Methodological Document</p>
+<p class="author">Data Inquiry</p>
+<p class="date">2026-12-01</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:identification"
+id="toc-sec:identification">Identification</a></li>
+<li><a href="#sec:problem" id="toc-sec:problem">Problem definition</a>
+<ul>
+<li><a href="#the-economic-problem" id="toc-the-economic-problem">The
+economic problem</a></li>
+<li><a href="#questions-the-model-is-designed-to-explore"
+id="toc-questions-the-model-is-designed-to-explore">Questions the model
+is designed to explore</a></li>
+<li><a href="#questions-the-model-does-not-attempt-to-answer"
+id="toc-questions-the-model-does-not-attempt-to-answer">Questions the
+model does not attempt to answer</a></li>
+</ul></li>
+<li><a href="#sec:framework" id="toc-sec:framework">Conceptual
+framework</a>
+<ul>
+<li><a href="#the-phenomenon-modeled"
+id="toc-the-phenomenon-modeled">The phenomenon modeled</a></li>
+<li><a href="#sec:vars-conceptual" id="toc-sec:vars-conceptual">Main
+variables and mechanisms</a></li>
+</ul></li>
+<li><a href="#sec:math" id="toc-sec:math">Mathematical specification</a>
+<ul>
+<li><a href="#sec:params" id="toc-sec:params">Parameters and
+units</a></li>
+<li><a href="#temporal-conventions"
+id="toc-temporal-conventions">Temporal conventions</a></li>
+<li><a href="#sec:det" id="toc-sec:det">Deterministic engine (“base
+scenario”)</a></li>
+<li><a href="#sec:mc" id="toc-sec:mc">Stochastic engine</a></li>
+<li><a href="#missing-zero-or-invalid-values"
+id="toc-missing-zero-or-invalid-values">Missing, zero, or invalid
+values</a></li>
+</ul></li>
+<li><a href="#sec:comp" id="toc-sec:comp">Computational methodology</a>
+<ul>
+<li><a href="#sec:rng" id="toc-sec:rng">Random numbers and
+reproducibility</a></li>
+<li><a href="#numerical-methods" id="toc-numerical-methods">Numerical
+methods</a></li>
+<li><a href="#summary-statistics-produced"
+id="toc-summary-statistics-produced">Summary statistics
+produced</a></li>
+</ul></li>
+<li><a href="#sec:assumptions" id="toc-sec:assumptions">Assumptions and
+parameters</a>
+<ul>
+<li><a href="#structural-assumptions"
+id="toc-structural-assumptions">Structural assumptions</a></li>
+<li><a href="#behavioral-assumptions"
+id="toc-behavioral-assumptions">Behavioral assumptions</a></li>
+<li><a href="#financial-assumptions"
+id="toc-financial-assumptions">Financial assumptions</a></li>
+<li><a href="#statistical-assumptions-risk-layer"
+id="toc-statistical-assumptions-risk-layer">Statistical assumptions
+(risk layer)</a></li>
+<li><a href="#sec:calib" id="toc-sec:calib">Calibration note</a></li>
+</ul></li>
+<li><a href="#sec:outputs" id="toc-sec:outputs">Outputs and
+interpretation</a>
+<ul>
+<li><a href="#output-inventory" id="toc-output-inventory">Output
+inventory</a></li>
+<li><a href="#sec:ref-vals" id="toc-sec:ref-vals">Reading worked
+reference values (defaults: 50/wk, 10 y, <span
+class="math inline">\(T_0\)</span>=5,000, 80/20, TER 0.2 %)</a></li>
+<li><a href="#when-not-to-interpret-the-results"
+id="toc-when-not-to-interpret-the-results">When not to interpret the
+results</a></li>
+</ul></li>
+<li><a href="#sec:limits" id="toc-sec:limits">Limitations</a>
+<ul>
+<li><a href="#methodological"
+id="toc-methodological">Methodological</a></li>
+<li><a href="#scope" id="toc-scope">Scope</a></li>
+<li><a href="#computational"
+id="toc-computational">Computational</a></li>
+<li><a href="#situations-where-the-model-is-inappropriate"
+id="toc-situations-where-the-model-is-inappropriate">Situations where
+the model is inappropriate</a></li>
+</ul></li>
+<li><a href="#sec:validation" id="toc-sec:validation">Validation and
+verification</a>
+<ul>
+<li><a href="#version-history" id="toc-version-history">Version
+history</a></li>
+</ul></li>
+<li><a href="#sec:refs" id="toc-sec:refs">References</a></li>
+</ul>
+</nav>
+<h1 id="sec:identification">Identification</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model name</td>
+<td>Cascada</td>
+</tr>
+<tr>
+<td>Version documented</td>
+<td>1.1.0</td>
+</tr>
+<tr>
+<td>Publication date of model</td>
+<td>2026-11-27 (v1.1.0); first release 2026-11-27 lineage from v1.0</td>
+</tr>
+<tr>
+<td>Date of this document</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>Author / organization</td>
+<td>Data Inquiry</td>
+</tr>
+<tr>
+<td>Category</td>
+<td>Household finance — periodic-contribution accumulation plan with a
+liquidity floor</td>
+</tr>
+<tr>
+<td>Development status</td>
+<td>Public interactive version (educational); engine extraction
+pending</td>
+</tr>
+<tr>
+<td>Reference implementation</td>
+<td><code>calcs/cascada.html</code> (self-contained bilingual ES/EN
+page, fixed seed 20260424)</td>
+</tr>
+</tbody>
+</table>
+<p>Cascada is an interactive accumulation model: given a periodic saving
+amount, a horizon, and a set of assumed annual rates, it projects the
+terminal value of a household plan that first builds an
+inflation-indexed emergency fund and then splits subsequent
+contributions between a volatile index-fund sleeve and a
+lower-volatility short-bond sleeve. It answers two families of questions
+— a deterministic “base scenario” path and a Monte-Carlo distribution of
+outcomes under a stated risk layer — and is designed for exploration of
+assumptions rather than forecasting.</p>
+<p>This document is written to be readable without access to the
+application or its source code, and contains enough detail to reproduce
+the principal calculations (specification §3.2 of the Data Inquiry
+Models project). Where a number quoted here can be recomputed, it is
+marked as <em>verified</em>; where it is an assumption, it is marked as
+<em>assumed</em>; where it is a modeling choice among alternatives, it
+is marked as <em>choice</em>. This facts/assumptions/choices distinction
+is applied throughout.</p>
+<h1 id="sec:problem">Problem definition</h1>
+<h2 id="the-economic-problem">The economic problem</h2>
+<p>A household with a stable surplus flow — say €50 a week — faces three
+interlocking decisions: how much to hold in liquid savings before taking
+market risk; how to allocate the remainder between risky and defensive
+assets; and how the answer changes over 5, 10, 25, 40 years. The
+behavioral and academic literatures document systematically poor
+performance of households on exactly these decisions. Individual
+investors who trade actively underperform the market by several
+percentage points a year, chiefly through trading costs and timing
+errors <span class="citation" data-cites="barber2000">(<a
+href="#ref-barber2000" role="doc-biblioref">Barber and Odean
+2000</a>)</span>, and financial illiteracy about compounding, fees, and
+risk is widespread and measurable in its consequences <span
+class="citation" data-cites="lusardi2014">(<a href="#ref-lusardi2014"
+role="doc-biblioref">Lusardi and Mitchell 2014</a>)</span>.</p>
+<p>Two features of the problem make static calculators misleading:</p>
+<ol type="1">
+<li><strong>Sequence and volatility matter.</strong> A fixed “expected
+return” entered into a compound-interest formula reproduces neither the
+typical outcome nor the distribution of outcomes. Volatility reduces the
+geometric (compounded) growth rate relative to the arithmetic mean, and
+the gap widens with variance. This is the arithmetic-geometric
+distinction debated since Samuelson’s analysis of the long-run growth
+rate <span class="citation" data-cites="samuelson1971 maclean2010">(<a
+href="#ref-samuelson1971" role="doc-biblioref">Samuelson 1971</a>; <a
+href="#ref-maclean2010" role="doc-biblioref">MacLean et al.
+2010</a>)</span>.</li>
+<li><strong>The emergency fund changes the algebra.</strong>
+Precautionary-saving theory holds that households rationally hold
+illiquid-yet-safe balances against income and expense shocks, in ways
+not captured by a single “savings” bucket <span class="citation"
+data-cites="hubbard1995 carroll1997">(<a href="#ref-hubbard1995"
+role="doc-biblioref">Hubbard et al. 1995</a>; <a href="#ref-carroll1997"
+role="doc-biblioref">Carroll 1997</a>)</span>. In an accumulation plan,
+the emergency fund is a <em>floor</em>: contributions are diverted to it
+until it reaches an inflation-indexed target, only afterwards splitting
+into the market sleeves.</li>
+</ol>
+<h2 id="questions-the-model-is-designed-to-explore">Questions the model
+is designed to explore</h2>
+<ul>
+<li>How much of the terminal balance is contributions versus returns,
+and when does the emergency fund complete?</li>
+<li>What is the difference between the deterministic “average” path, the
+median simulated outcome, and the range of outcomes — and why are they
+different?</li>
+<li>How do fees (TER), volatility, and the index/bond split change the
+probability of finishing <em>below</em> what was contributed, in nominal
+and real terms?</li>
+<li>How does a contribution interruption (unemployment, sabbatical)
+compound through the plan?</li>
+<li>Why does a higher assumed equity return raise the median only mildly
+while sharply reducing downside probability (skewness of the simulated
+distribution)?</li>
+</ul>
+<h2 id="questions-the-model-does-not-attempt-to-answer">Questions the
+model does not attempt to answer</h2>
+<ul>
+<li>Optimal allocation: Cascada does not solve for any optimal weight.
+Its 80/20-type split is an input, and a fixed-mix rule is known to be a
+naive heuristic relative to optimized portfolios under its own
+assumptions <span class="citation" data-cites="demiguel2009">(<a
+href="#ref-demiguel2009" role="doc-biblioref">DeMiguel et al.
+2009</a>)</span> — though its robustness to estimation error is
+precisely its practical defense.</li>
+<li>Decumulation, withdrawal rates, or annuitization.</li>
+<li>Taxes, Social Security, employer plans, mortgages.</li>
+<li>Currency risk for non-domestic households.</li>
+<li>Forecasting any specific market over any specific horizon.</li>
+</ul>
+<h1 id="sec:framework">Conceptual framework</h1>
+<h2 id="the-phenomenon-modeled">The phenomenon modeled</h2>
+<p>Cascada models a <em>two-phase, three-sleeve</em> accumulation
+process. Phase 1 (<em>protection</em>) diverts contributions to an
+emergency-fund sleeve until the fund reaches a target that is indexed to
+assumed inflation. Phase 2 (<em>growth</em>) splits each contribution
+between an index sleeve and a short-bond sleeve at a fixed weight, with
+optional annual rebalancing. The name “cascada” (waterfall) refers to
+this flow rule: money fills the first vessel before spilling into the
+others.</p>
+<p>The economics the framework encodes are mainstream:</p>
+<ul>
+<li><strong>Precautionary liquidity as a distinct motive.</strong> The
+emergency fund behaves like buffer-stock savings: its target moves with
+the price level, and it is never invested in the risky sleeve <span
+class="citation" data-cites="carroll1997 hubbard1995">(<a
+href="#ref-carroll1997" role="doc-biblioref">Carroll 1997</a>; <a
+href="#ref-hubbard1995" role="doc-biblioref">Hubbard et al.
+1995</a>)</span>.</li>
+<li><strong>A risk premium that is not free.</strong> The index sleeve’s
+assumed return exceeds the bond and deposit returns; the literature on
+the equity premium stresses both the size of that gap and the difficulty
+of rationalizing it from time-additive preferences <span
+class="citation" data-cites="mehra1985">(<a href="#ref-mehra1985"
+role="doc-biblioref">Mehra and Prescott 1985</a>)</span>, as well as the
+evidence that short-horizon loss aversion (“myopia”) makes the premium
+painful to harvest in practice <span class="citation"
+data-cites="benartzi1995">(<a href="#ref-benartzi1995"
+role="doc-biblioref">Benartzi and Thaler 1995</a>)</span>.</li>
+<li><strong>Costs compound.</strong> The TER enters every period
+multiplicatively, so a fee level invisible on any statement materially
+shifts the terminal distribution.</li>
+</ul>
+<h2 id="sec:vars-conceptual">Main variables and mechanisms</h2>
+<p>The state of the plan at any point is three balances — emergency fund
+<span class="math inline">\(F\)</span>, index sleeve <span
+class="math inline">\(I\)</span>, bond sleeve <span
+class="math inline">\(B\)</span> — driven by four mechanisms:</p>
+<ol type="1">
+<li><strong>Contribution waterfall:</strong> <span
+class="math inline">\(F\)</span> fills to target <span
+class="math inline">\(T_t\)</span>; the residual goes <span
+class="math inline">\((w, 1-w)\)</span> to <span
+class="math inline">\(I, B\)</span>.</li>
+<li><strong>Compounding at sleeve rates,</strong> with the risky sleeve
+subject to a random annual return (Section 4.4).</li>
+<li><strong>Annual rebalancing</strong> of <span class="math inline">\(I
+\cup B\)</span> back to <span class="math inline">\((w, 1-w)\)</span>
+(choice).</li>
+<li><strong>Inflation indexation of the fund target</strong> <span
+class="math inline">\(T_t\)</span> (choice), leaving the <em>return</em>
+assumptions uncoupled from the inflation assumption (a deliberate
+simplification; see Section 8).</li>
+</ol>
+<p>Simplifications introduced at the conceptual level: household income
+and the contribution amount are constant in nominal terms; there is no
+consumption decision, no other wealth, no debt; sleeves are aggregates
+(“the index fund,” “short-term bonds”), not security-selection
+problems.</p>
+<h1 id="sec:math">Mathematical specification</h1>
+<h2 id="sec:params">Parameters and units</h2>
+<p>All rates are expressed as annual decimals (an input shown as “7.5 %”
+enters the maths as <span class="math inline">\(r_{\text{idx}} =
+0.075\)</span>). All monetary amounts are in the household’s currency
+unit, in nominal terms unless stated otherwise.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Default</th>
+<th>Range (UI clamp)</th>
+<th>Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(c\)</span></td>
+<td>Contribution per period</td>
+<td>50</td>
+<td><span class="math inline">\(\ge 0\)</span></td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(f\)</span></td>
+<td>Frequency: weekly (52) or monthly (12) periods/yr</td>
+<td>weekly</td>
+<td>—</td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(W_0\)</span></td>
+<td>Initial balance</td>
+<td>0</td>
+<td><span class="math inline">\(\ge 0\)</span></td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(T_0\)</span></td>
+<td>Emergency-fund target (year-1 level)</td>
+<td>5,000</td>
+<td><span class="math inline">\(\ge 0\)</span></td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(H\)</span></td>
+<td>Horizon in years</td>
+<td>10</td>
+<td><span class="math inline">\([1, 40]\)</span></td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(r_F\)</span></td>
+<td>Deposit/emergency-fund rate</td>
+<td>3.0 %</td>
+<td><span class="math inline">\([-5, 30]\)</span> %</td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(r_{\text{idx}}\)</span></td>
+<td>Index sleeve expected return</td>
+<td>7.5 %</td>
+<td><span class="math inline">\([-5, 40]\)</span> %</td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(r_B\)</span></td>
+<td>Bond sleeve expected return</td>
+<td>4.0 %</td>
+<td><span class="math inline">\([-5, 30]\)</span> %</td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\pi\)</span></td>
+<td>Inflation</td>
+<td>2.5 %</td>
+<td><span class="math inline">\([0, 50]\)</span> %</td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(w\)</span></td>
+<td>Weight of post-fund flow to index sleeve</td>
+<td>0.80</td>
+<td><span class="math inline">\([0,1]\)</span></td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\tau\)</span></td>
+<td>Annual cost (TER) on fund sleeves</td>
+<td>0.2 %</td>
+<td><span class="math inline">\([0, 5]\)</span> %</td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\rho\)</span></td>
+<td>Rebalancing on/off</td>
+<td>on</td>
+<td>—</td>
+<td>user</td>
+</tr>
+<tr>
+<td><span class="math inline">\(u\)</span></td>
+<td>Contribution interruption (months)</td>
+<td>0</td>
+<td><span class="math inline">\([0, 24]\)</span></td>
+<td>user</td>
+</tr>
+</tbody>
+</table>
+<p>Per-period conversion uses <span class="math inline">\(x_{\text{per}}
+= (1+x)^{1/\text{per}} - 1\)</span> with <span
+class="math inline">\(\text{per} \in \{52, 12\}\)</span>
+(<em>verified</em>: this is geometric, not simple, division of the
+annual rate).</p>
+<h2 id="temporal-conventions">Temporal conventions</h2>
+<ul>
+<li><span class="math inline">\(t\)</span> counts whole years <span
+class="math inline">\(y = 1, \dots, H\)</span>; each year has
+<em>per</em> periods <span class="math inline">\(k = 1, \dots,
+\text{per}\)</span>.</li>
+<li>Within a period, <strong>returns are applied before the
+contribution</strong> (end-of-period deposit convention).</li>
+<li>The inflation-indexed fund target at the end of period <span
+class="math inline">\(k\)</span> of year <span
+class="math inline">\(y\)</span> is <span class="math inline">\(T_{y,k}
+= T_0\,(1+\pi)^{\,y-1+(k+1)/\text{per}}\)</span>,
+i.e. continuous-in-time exponentiation from the model’s origin
+(<em>verified</em>).</li>
+<li>The interruption starts at year <span class="math inline">\(y_0 =
+\max\!\big(2, \lceil 0.2 H \rceil\big)\)</span> and lasts <span
+class="math inline">\(\operatorname{round}(u \cdot
+\text{per}/12)\)</span> periods (choice: a fixed window at 20 % of the
+horizon, never in year 1).</li>
+<li>Rebalancing (if on) happens once, at each year boundary, after the
+last period’s contribution.</li>
+</ul>
+<h2 id="sec:det">Deterministic engine (“base scenario”)</h2>
+<p>Let <span class="math inline">\(F_y, I_y, B_y\)</span> be
+end-of-year-<span class="math inline">\(y\)</span> balances and <span
+class="math inline">\(\tilde{x} = x - \tau\)</span> the net-of-TER fund
+rates (the deposit sleeve is assumed fee-free — <em>choice</em>,
+documented in the UI). Define <span class="math inline">\(g(x) =
+(1+x)^{1/\text{per}} - 1\)</span> and <span class="math inline">\(g_I =
+g(\max(\tilde{r}_{\text{idx}}, -0.5))\)</span>, <span
+class="math inline">\(g_B = g(\max(\tilde{r}_B, -0.5))\)</span>, <span
+class="math inline">\(g_F = g(r_F)\)</span>.</p>
+<p>Initialization (year 0): the initial balance fills the fund first,
+<span class="math inline">\(F_0 = \min(W_0, T_{0,0})\)</span>, and the
+remainder splits by the weight: <span class="math inline">\(I_0 = (W_0 -
+F_0)\,w\)</span>, <span class="math inline">\(B_0 = (W_0 -
+F_0)\,(1-w)\)</span>.</p>
+<p>For each period <span class="math inline">\((y, k)\)</span>, with
+<span class="math inline">\(c_{y,k}\)</span> the contribution (0 inside
+the interruption window, else <span
+class="math inline">\(c\)</span>):</p>
+<p><span class="math display">\[\begin{align}
+F &amp;\leftarrow F\,(1+g_F), \qquad I \leftarrow I\,(1+g_I), \qquad B
+\leftarrow B\,(1+g_B) \\
+\Delta &amp;= \min\!\big(c_{y,k},\ \max(0,\ T_{y,k} - F)\big) \qquad
+\text{(top-up to indexed target)} \\
+F &amp;\leftarrow F + \Delta, \qquad I \leftarrow I +
+(c_{y,k}-\Delta)\,w, \qquad B \leftarrow B + (c_{y,k}-\Delta)\,(1-w)
+\end{align}\]</span></p>
+<p>At each year boundary, if rebalancing is on: <span
+class="math inline">\(V = I + B\)</span>, then <span
+class="math inline">\(I \leftarrow V w\)</span>, <span
+class="math inline">\(B \leftarrow V(1-w)\)</span>.</p>
+<p>Reported aggregates:</p>
+<ul>
+<li><strong>Contributed</strong> <span class="math inline">\(C_y = W_0 +
+\sum c_{y,k}\)</span> (nominal, interruption excluded);</li>
+<li><strong>Contributed, present value</strong> <span
+class="math inline">\(\text{PV}(C_y) = W_0 + \sum
+c_{y,k}\,(1+\pi)^{-(y-1+(k+1)/\text{per})}\)</span>;</li>
+<li><strong>Real balance</strong> <span
+class="math inline">\(\text{real}_y = (F_y + I_y +
+B_y)\,(1+\pi)^{-y}\)</span>;</li>
+<li><strong>Fund completion year</strong> <span
+class="math inline">\(\text{feDone} = \min\{y : F_y \ge T_{y,\text{per}}
+- 0.5\}\)</span>.</li>
+</ul>
+<p>Closed-form sanity anchor: with <span class="math inline">\(T_0 =
+0\)</span>, <span class="math inline">\(W_0 = 0\)</span>, no
+interruption and net rate <span class="math inline">\(\tilde r\)</span>,
+the index sleeve follows the ordinary annuity value <span
+class="math inline">\(c\,w\,\frac{(1+\tilde r)^H - 1}{\tilde r}\)</span>
+compounded annually — used as a consistency check (Section 9).</p>
+<h2 id="sec:mc">Stochastic engine</h2>
+<p>The Monte-Carlo layer keeps the deterministic cash-flow machinery of
+Section 4.3 and replaces each sleeve’s <em>annual</em> return by a
+random draw <span class="math inline">\(r^{(t)}_y\)</span> applied at
+year level, then converted to periods:</p>
+<p><strong>Common-factor return model.</strong> Each year, one common
+shock <span class="math inline">\(Z_0^{(t,y)} \sim \mathcal
+N(0,1)\)</span> and idiosyncratic shocks <span
+class="math inline">\(Z_j^{(t,y)} \sim \mathcal N(0,1)\)</span> (all
+independent) give, for sleeve <span class="math inline">\(s \in \{F, I,
+B\}\)</span> with loading <span class="math inline">\(\lambda_s\)</span>
+and volatility <span class="math inline">\(\sigma_s\)</span>: <span
+class="math display">\[\begin{equation}
+r_s^{(t,y)} \;=\; \mu_s \;+\;
+\sigma_s\Big(\sqrt{1-\lambda_s^2}\,Z_1^{(t,y)} \;+\; \lambda_s\,
+Z_0^{(t,y)}\Big),
+\end{equation}\]</span> with <span class="math inline">\((\mu_F, \mu_I,
+\mu_B) = (r_F,\ \tilde r_{\text{idx}},\ \tilde r_B)\)</span>, <span
+class="math inline">\((\sigma_I, \sigma_F, \sigma_B) = (0.159,\ 0.023,\
+0.023)\)</span> and <span class="math inline">\((\lambda_I, \lambda_B,
+\lambda_F) = (0.72, 0.62, 0.55)\)</span>. <em>Assumed</em> constants,
+not calibrated on data (see §6.5). Implied correlations are <span
+class="math inline">\(\operatorname{corr}(r_i, r_j) = \lambda_i
+\lambda_j\)</span>: index–bond 0.446, index–deposit 0.396, bond–deposit
+0.341. The factor is interpretable as a common inflation/rates shock
+hitting all sleeves at once.</p>
+<p><strong>Tail jump (additive, index sleeve only).</strong> After the
+normal draw, with probability <span class="math inline">\(p_J =
+0.04\)</span>, <span class="math display">\[\begin{equation}
+r_I \leftarrow r_I + J, \qquad J \sim \mathcal N(\mu_J,
+\sigma_J^2),\quad \mu_J = -0.317,\ \sigma_J = 0.08.
+\end{equation}\]</span> This follows the jump-diffusion tradition of
+<span class="citation" data-cites="merton1976">(<a
+href="#ref-merton1976" role="doc-biblioref">Merton 1976</a>)</span>:
+crashes are modeled as a separate arrival process rather than as draws
+from a fatter normal tail. Because the jump is <em>added</em> to the
+normal return (no floor beyond the numerical <span
+class="math inline">\(-90\%\)</span> guard in the code), the annual
+index-return distribution is a two-component Gaussian mixture: <span
+class="math display">\[\begin{equation}
+r_I \sim (1-p_J)\,\mathcal N(\tilde r_{\text{idx}},\ \sigma_I^2) \;+\;
+p_J\,\mathcal N(\tilde r_{\text{idx}} + \mu_J,\ \sigma_I^2 +
+\sigma_J^2),
+\end{equation}\]</span> where the mixture uses <span
+class="math inline">\(\operatorname{var}(r \mid \text{jump}) =
+\sigma_I^2 + \sigma_J^2 = 0.159^2 + 0.08^2\)</span> since the normal
+draw and the jump add independently.</p>
+<p><strong>Within-year path.</strong> Per period, <span
+class="math inline">\(w_s = (1 + \max(r_s, a_s))^{1/\text{per}} -
+1\)</span> with floors <span class="math inline">\(a_I = -0.9\)</span>,
+<span class="math inline">\(a_F = a_B = -0.5\)</span> (numerical guards
+only — <em>choice</em>), and the waterfall of Section 4.3 applies with
+these random per-period rates. Contributions are <em>not</em>
+re-randomized across years beyond <span
+class="math inline">\(r_s\)</span>: returns are i.i.d. across years (no
+volatility clustering — see §8).</p>
+<p><strong>Trial count.</strong> <span class="math inline">\(N =
+\min\!\big(10{,}000,\ \max(2{,}500,\ \operatorname{round}(5.5\times10^6
+/ (\text{per}\cdot H)))\big)\)</span> (<em>verified</em>: 10,000 at the
+defaults, <span class="math inline">\(\approx 5{,}288\)</span> at 20 y,
+<span class="math inline">\(\approx 2{,}644\)</span> at 40 y).
+Monte-Carlo standard error on a median or 2.5 % quantile with these
+<span class="math inline">\(N\)</span> is of the order of 2–4 %
+relative, disclosed in the UI.</p>
+<h2 id="missing-zero-or-invalid-values">Missing, zero, or invalid
+values</h2>
+<ul>
+<li>Empty or unparsable numeric inputs fall back to the default table
+above (browser-safety rule: an empty field is never read as 0).</li>
+<li>Negative amounts are clamped to 0; rates are clamped to the table
+ranges.</li>
+<li>A zero horizon or zero contribution yields the trivial path (0
+growth); these are legal, not errors.</li>
+<li><span class="math inline">\(W_0 &gt; 0\)</span> with <span
+class="math inline">\(W_0 &lt; T_0\)</span> places everything in the
+fund; the overflow rule of Section 4.3 applies.</li>
+</ul>
+<h1 id="sec:comp">Computational methodology</h1>
+<h2 id="sec:rng">Random numbers and reproducibility</h2>
+<p>Drawing uses a 32-bit linear congruential generator, <span
+class="math inline">\(s \leftarrow (1664525\,s + 1013904223) \bmod
+2^{32}\)</span>, seeded with the fixed value <strong>20260424</strong>;
+uniforms <span class="math inline">\(u = s/2^{32}\)</span> feed a
+Box–Muller transform for normals. <em>Choice</em>: the LCG is not a
+high-quality generator (low bits are short-period, and the joint quality
+of <span class="math inline">\((s_i, s_{i+1})\)</span> pairs is
+mediocre), but it is dependency-free, identical in any JS engine’s
+IEEE-754 arithmetic, and gives bit-exact reproducibility: the same
+inputs always produce the same screen. The published results in this
+document were regenerated under the same seed (verified by re-running
+the extracted engine twice: identical medians).</p>
+<p>Statistical cautions that follow from the design (<em>verified</em>
+by extraction):</p>
+<ul>
+<li>Quantiles are taken at index <span
+class="math inline">\(\operatorname{round}(q\,(N-1))\)</span> of the
+sorted array — a nearest-rank estimator, no interpolation.</li>
+<li>Because the seed is fixed, reported probabilities carry <em>sampling
+error without sampling variability</em>: re-running cannot shrink it.
+The UI discloses the resulting 2–4 % relative uncertainty on band
+edges.</li>
+</ul>
+<h2 id="numerical-methods">Numerical methods</h2>
+<p>Everything is explicit Euler in time in the only sense that matters:
+multiplicative updates on doubles; no linear algebra, no root-finding,
+no optimization. Costs and floors are applied inside
+<code>Math.max</code> guards that prevent <span
+class="math inline">\((1+r)^{1/\text{per}}\)</span> from producing NaN
+on pathological inputs.</p>
+<h2 id="summary-statistics-produced">Summary statistics produced</h2>
+<p>Per year: quantiles <span class="math inline">\(\{2.5\%, 1/6, 1/2,
+5/6, 97.5\%\}\)</span> of terminal balance (66 % and 95 % bands plus
+median); at horizon: <span class="math inline">\(P(\text{final} &lt;
+\text{contributed nominal})\)</span> (<code>pUnder</code>); <span
+class="math inline">\(P(\text{final}/(1+\pi)^H &lt;
+\text{PV}(\text{contributions}))\)</span> (<code>pUnderReal</code>) —
+both sides deflated to today’s money (<em>verified</em> derivation);
+median maximum peak-to-trough decline of the <em>gain</em> <span
+class="math inline">\(F+I+B-\text{paid}\)</span>, counted only once the
+running gain exceeds <span class="math inline">\(\max(100,
+0.08\,W)\)</span> (guard against early-life noise).</p>
+<h1 id="sec:assumptions">Assumptions and parameters</h1>
+<h2 id="structural-assumptions">Structural assumptions</h2>
+<ul>
+<li>Two-phase waterfall with inflation-indexed fund target; fixed-mix
+split afterwards; annual rebalancing (toggleable). (<em>Choice</em> —
+alternative: buy-and-hold drift, which the toggle exposes.)</li>
+<li>Constant nominal contributions; no withdrawals; no decumulation.
+(<em>Choice</em>, scope-driven.)</li>
+<li>Fee-free deposit sleeve; TER applied to both fund sleeves.
+(<em>Choice</em>; conservative for bank products with maintenance
+fees.)</li>
+</ul>
+<h2 id="behavioral-assumptions">Behavioral assumptions</h2>
+<p>The model assumes the plan holder follows the rule for the full
+horizon — no panic selling, no allocation drift. This is not innocuous:
+realized investor returns fall short of fund returns largely through
+behavior <span class="citation" data-cites="barber2000">(<a
+href="#ref-barber2000" role="doc-biblioref">Barber and Odean
+2000</a>)</span>, and myopic loss aversion is the standard account of
+why the assumed premium is hard to earn <span class="citation"
+data-cites="benartzi1995">(<a href="#ref-benartzi1995"
+role="doc-biblioref">Benartzi and Thaler 1995</a>)</span>. The UI’s risk
+messaging is designed around this assumption rather than pretending it
+away.</p>
+<h2 id="financial-assumptions">Financial assumptions</h2>
+<ul>
+<li>Default rates <span class="math inline">\((r_F, r_{\text{idx}}, r_B,
+\pi) = (3.0\%, 7.5\%, 4.0\%, 2.5\%)\)</span>. These are <em>illustrative
+long-run planning values in a low-nominal-rate tradition</em>, not
+estimates of any specific market. The equity premium component of <span
+class="math inline">\(r_{\text{idx}}\)</span> (spread over bonds <span
+class="math inline">\(\approx 3.5\)</span> pp) is well inside the range
+surveyed in the literature (e.g. <span class="citation"
+data-cites="graham2005">(<a href="#ref-graham2005"
+role="doc-biblioref">Graham and Harvey 2005</a>)</span>); the
+Mehra–Prescott line <span class="citation" data-cites="mehra1985">(<a
+href="#ref-mehra1985" role="doc-biblioref">Mehra and Prescott
+1985</a>)</span> cautions that even 7.5 % is optimistic relative to some
+historical samples under time-additive utility, while long-horizon
+studies of the volatility penalty (<span class="citation"
+data-cites="bodie2001">(<a href="#ref-bodie2001"
+role="doc-biblioref">Bodie 2001</a>)</span>) note the premium’s risk is
+horizon-dependent.</li>
+<li>Rates do <strong>not</strong> react to the inflation draw: nominal
+returns and inflation are independent processes. (<em>Choice</em>; see
+§8 for the bias this introduces.)</li>
+</ul>
+<h2 id="statistical-assumptions-risk-layer">Statistical assumptions
+(risk layer)</h2>
+<p>All of <span class="math inline">\(\sigma_I = 0.159\)</span>, <span
+class="math inline">\(\sigma_{F,B} = 0.023\)</span>, <span
+class="math inline">\(\lambda = (0.72, 0.62, 0.55)\)</span>, <span
+class="math inline">\(p_J = 0.04\)</span>, <span
+class="math inline">\(\mu_J = -0.317\)</span>, <span
+class="math inline">\(\sigma_J = 0.08\)</span> are <em>internally
+calibrated constants, disclosed in the UI</em>. Their rationale:</p>
+<ul>
+<li><span class="math inline">\(\sigma_I \approx 16\%\)</span> is the
+standard order of magnitude for developed equity indices; the choice of
+a <em>constant</em> <span class="math inline">\(\sigma\)</span> departs
+from the conditional-heteroskedasticity evidence <span class="citation"
+data-cites="bollerslev1986">(<a href="#ref-bollerslev1986"
+role="doc-biblioref">Bollerslev 1986</a>)</span> and from the heavy-tail
+scaling literature <span class="citation"
+data-cites="mantegna1995 cont2001">(<a href="#ref-mantegna1995"
+role="doc-biblioref">Mantegna and Stanley 1995</a>; <a
+href="#ref-cont2001" role="doc-biblioref">Cont 2001</a>)</span>. The
+jump layer is the model’s partial acknowledgment of tails beyond the
+mixture’s own variance contribution.</li>
+<li><span class="math inline">\(\lambda\)</span> loadings in the
+0.55–0.72 range encode positive but incomplete stock–bond comovement,
+consistent with mid-range historical correlations; the
+extreme-correlation literature warns that equity correlations rise
+sharply in crashes <span class="citation" data-cites="longin2001">(<a
+href="#ref-longin2001" role="doc-biblioref">Longin and Solnik
+2001</a>)</span>, though measured “contagion” beyond fundamentals is
+contested <span class="citation" data-cites="forbes2002">(<a
+href="#ref-forbes2002" role="doc-biblioref">Forbes and Rigobon
+2002</a>)</span>. The single common factor gives the model exactly one
+crash state, in which all sleeves fall together — the qualitative
+behavior is right even if the dynamics are crude.</li>
+<li><span class="math inline">\(p_J = 4\%\)</span> per year with mean
+<span class="math inline">\(-31.7\%\)</span> reproduces roughly one
+<span class="math inline">\(-30\%\)</span>-class year per generation
+(2.5 events per 40-year path <em>expected</em>: <span
+class="math inline">\(40 \times 0.04 = 1.6\)</span>).</li>
+</ul>
+<h2 id="sec:calib">Calibration note</h2>
+<p>No parameter was fitted to a dataset. The defaults are round planning
+numbers chosen so the model teaches the intended contrasts (mean vs
+median vs geometric; nominal vs real). Every simulation figure quoted in
+this document is <em>internal to the model</em> and should be read as
+“what the machine does,” not as an empirical forecast — per spec
+§3.2.7.</p>
+<h1 id="sec:outputs">Outputs and interpretation</h1>
+<h2 id="output-inventory">Output inventory</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Output</th>
+<th>Definition</th>
+<th>Unit</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base path <span class="math inline">\((F_y, I_y, B_y,
+\text{total}_y)\)</span></td>
+<td>Section 4.3</td>
+<td>currency</td>
+<td>The arithmetic-average trajectory. It is <em>not</em> a likely
+outcome; typically <span class="math inline">\(\text{median} &lt;
+\text{base}\)</span> at long horizons.</td>
+</tr>
+<tr>
+<td>Bands (66 %, 95 %) and median</td>
+<td>Quantiles of <span class="math inline">\(N\)</span> simulated
+terminal balances</td>
+<td>currency</td>
+<td>Cross-sectional, not temporal: at year <span
+class="math inline">\(y\)</span>, “2 of 3 paths end inside”.</td>
+</tr>
+<tr>
+<td><code>feDone</code></td>
+<td>First year fund target is met</td>
+<td>years</td>
+<td>Marks the protection/growth boundary (year 2 at defaults,
+verified).</td>
+</tr>
+<tr>
+<td><code>pUnder</code></td>
+<td><span class="math inline">\(P(\text{final} &lt; C_H)\)</span></td>
+<td>probability</td>
+<td>Nominal failure vs contributions. Defaults: <strong>12.8 %</strong>
+at 10 y (verified).</td>
+</tr>
+<tr>
+<td><code>pUnderReal</code></td>
+<td><span class="math inline">\(P(\text{final}\,\text{in today&#39;s
+money} &lt; \text{PV contributions})\)</span></td>
+<td>probability</td>
+<td>The honest failure metric. Defaults: <strong>31.4 %</strong> at 10 y
+(verified).</td>
+</tr>
+<tr>
+<td><code>ddMed</code></td>
+<td>Median max decline of gains from their peak</td>
+<td>% of gain</td>
+<td>“Typical worst round-trip” — on gains, not on balance; small
+denominators early on make it look dramatic at long horizons (−85.8 % at
+40 y, verified).</td>
+</tr>
+<tr>
+<td>Real (today’s-money) line</td>
+<td>Balance deflated by <span
+class="math inline">\((1+\pi)^y\)</span></td>
+<td>currency</td>
+<td>Purchasing-power view of the base path.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec:ref-vals">Reading worked reference values (defaults: 50/wk,
+10 y, <span class="math inline">\(T_0\)</span>=5,000, 80/20, TER 0.2
+%)</h2>
+<p>Verified against the reference implementation under seed
+20260424:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base terminal total</td>
+<td>33,960 (of which contributed 26,000; <span
+class="math inline">\(F\)</span> 6,656, <span
+class="math inline">\(I\)</span> 21,843, <span
+class="math inline">\(B\)</span> 5,461)</td>
+</tr>
+<tr>
+<td>Simulated median / 95 % band</td>
+<td>32,232 / [22,228 – 45,807] (<span class="math inline">\(N =
+10{,}000\)</span>)</td>
+</tr>
+<tr>
+<td>Median in today’s money</td>
+<td>25,180 (vs 26,000 nominal contributed)</td>
+</tr>
+<tr>
+<td><code>pUnder</code> / <code>pUnderReal</code></td>
+<td>12.8 % / 31.4 %</td>
+</tr>
+<tr>
+<td><code>ddMed</code></td>
+<td>−33.8 %</td>
+</tr>
+</tbody>
+</table>
+<p>Horizon profile of the <em>index sleeve’s generator itself</em> (one
+annual draw, defaults, <span class="math inline">\(2 \times
+10^6\)</span> draws, seed 20260424):</p>
+<table>
+<thead>
+<tr>
+<th>Statistic</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arithmetic mean</td>
+<td>+6.0 %</td>
+</tr>
+<tr>
+<td>Median</td>
+<td>+6.6 %</td>
+</tr>
+<tr>
+<td>Geometric mean</td>
+<td>+4.5 %</td>
+</tr>
+<tr>
+<td><span class="math inline">\(P(r &lt; 0)\)</span></td>
+<td>34.7 % (≈ “1 year in 3 loses”)</td>
+</tr>
+<tr>
+<td>5 / 25 / 75 / 95 % quantiles</td>
+<td>−22.7 / −4.7 / +17.5 / +33.1 %</td>
+</tr>
+</tbody>
+</table>
+<p>The gap arithmetic-mean (6.0 %) <span
+class="math inline">\(\to\)</span> geometric (4.5 %) is the volatility
+penalty the model exists to teach; the median sitting <em>above</em> the
+arithmetic mean is a mixture artifact (4 % of the mass shifted to <span
+class="math inline">\(\approx -30\)</span> % pulls the mean below the
+median of the dominant component). Both facts are consequences of the
+mixture equation in §4.4.</p>
+<h2 id="when-not-to-interpret-the-results">When not to interpret the
+results</h2>
+<ul>
+<li>Horizons under ~3 years: the risk layer barely has time to express
+itself; the emergency-fund logic dominates and the bands are nearly
+linear.</li>
+<li>Any question about <em>taxes, currency, or sequence-of-returns in
+retirement</em>: out of scope (§2).</li>
+<li>The 95 % band is a statement about the model’s risk layer, not about
+the world: its width inherits the Gaussian-mixture assumption
+(§6.4).</li>
+</ul>
+<h1 id="sec:limits">Limitations</h1>
+<h2 id="methodological">Methodological</h2>
+<ol type="1">
+<li><strong>i.i.d. annual returns.</strong> No mean reversion <span
+class="citation" data-cites="cecchetti1988">(<a
+href="#ref-cecchetti1988" role="doc-biblioref">Cecchetti et al.
+1988</a>)</span>, no volatility clustering <span class="citation"
+data-cites="bollerslev1986">(<a href="#ref-bollerslev1986"
+role="doc-biblioref">Bollerslev 1986</a>)</span>, no crash–volatility
+coupling. Real sequences are harder on drawdown than i.i.d. ones at the
+same unconditional variance.</li>
+<li><strong>Constant parameters.</strong> <span
+class="math inline">\(\sigma\)</span>, <span
+class="math inline">\(\lambda\)</span>, <span
+class="math inline">\(p_J\)</span> do not change with regime;
+correlations are constant, while crash-time correlation evidence points
+upward <span class="citation" data-cites="longin2001">(<a
+href="#ref-longin2001" role="doc-biblioref">Longin and Solnik
+2001</a>)</span>.</li>
+<li><strong>Single common factor.</strong> All cross-sleeve dependence
+flows through one normal shock; term structure, credit spread and
+liquidity risks are absent.</li>
+<li><strong>Inflation independence.</strong> Nominal returns do not
+react to simulated inflation, so high-<span
+class="math inline">\(\pi\)</span> scenarios understate the correlation
+between “bad” events across sleeves beyond what <span
+class="math inline">\(\lambda\)</span> encodes.</li>
+<li><strong>The 1/N-style fixed mix</strong> is naive-optimal only in
+the robustness sense of <span class="citation"
+data-cites="demiguel2009">(<a href="#ref-demiguel2009"
+role="doc-biblioref">DeMiguel et al. 2009</a>)</span>; it is not a
+solution to any optimization problem the model states.</li>
+</ol>
+<h2 id="scope">Scope</h2>
+<p>No decumulation, no taxes, no FX, no liability side (mortgage), no
+other savings. A one-solver model for a multi-decision life-cycle
+problem.</p>
+<h2 id="computational">Computational</h2>
+<p>LCG + Box–Muller quality limits; nearest-rank quantiles; fixed seed
+means sampling error cannot be reduced by repetition within the shipped
+UI; the 735-line single-file implementation fuses engine and interface
+(addressed by the engine has now been extracted to a dependency-free
+module (<code>../engine/cascada.js</code>) as the first step of the spec
+§4 separation; the shipped page still runs its inline copy).</p>
+<h2 id="situations-where-the-model-is-inappropriate">Situations where
+the model is inappropriate</h2>
+<p>Regulated advice; anything involving withdrawal sequencing; leveraged
+or concentrated portfolios; currencies with inflation far above the
+clamped range; horizons beyond 40 years (clamped).</p>
+<h1 id="sec:validation">Validation and verification</h1>
+<p>All checks below were run against the reference implementation by
+extracting its two functions verbatim into a headless harness
+(out-of-band Node runs).</p>
+<ol type="1">
+<li><strong>Deterministic annuity anchor.</strong> With <span
+class="math inline">\(T_0 = W_0 = 0\)</span>, no interruption, the bond
+sleeve follows the annuity formula of §4.3 to within floating-point
+tolerance. <em>Pass.</em></li>
+<li><strong>Seed reproducibility.</strong> Two runs of
+<code>monteCarlo(defaults, seed=20260424)</code> produce identical
+terminal medians. <em>Pass.</em></li>
+<li><strong>Generator moments.</strong> Analytic mixture mean <span
+class="math inline">\(\tilde r_{\text{idx}} +
+p_J \mu_J = 0.073 - 0.01268 = 6.03\,\%\)</span>; simulated <span
+class="math inline">\(N = 2\times10^6\)</span> draws give mean 6.05 %,
+geometric 4.55 %, <span class="math inline">\(P(r&lt;0) =
+34.6\,\%\)</span> — matching the engine’s internal estimate (34.7 %).
+<em>Pass.</em></li>
+<li><strong>Fund-completion timing.</strong> Defaults:
+<code>feDone</code> = year 2; independently re-simulated from the
+target-indexation rule of §4.2. <em>Pass.</em></li>
+<li><strong>Real-side probability.</strong> <code>pUnderReal</code> =
+31.4 % at defaults was independently re-derived (both numerator and
+denominator deflated by <span class="math inline">\((1.025)^{10} =
+1.280\)</span>): a first-pass “double-deflation” suspicion was
+<em>retracted after clean recomputation</em>. <em>Pass — documented to
+prevent re-flagging.</em></li>
+<li><strong>Sensitivity, 10 y defaults.</strong> <span
+class="math inline">\(r_{\text{idx}}\)</span>: 5.5 % / 7.5 % / 9.5 %
+<span class="math inline">\(\Rightarrow\)</span> base 32,237 / 33,960 /
+35,806; <code>pUnderReal</code> 41.8 % / 31.4 % / 22.7 %. The 2 pp rate
+swing moves the median only <span class="math inline">\(\pm
+5\,\%\)</span> but moves failure probability by <span
+class="math inline">\(\pm 10\)</span> pp — the model’s central teaching
+point.</li>
+<li><strong>TER sensitivity, 40 y base path.</strong> <span
+class="math inline">\(\tau\)</span>: 0 % / 0.2 % / 0.75 % / 1.5 % <span
+class="math inline">\(\Rightarrow\)</span> 459,014 / 437,841 / 385,139 /
+324,665. The 0.75 % fee removes <strong>16.1 %</strong> of the 40-year
+base outcome (in-text claim “~16 %”, corrected from an earlier “≈ 18 %”;
+see §9).</li>
+<li><strong>Simulated vs base gap.</strong> Median/base ratio: 0.95 at
+10 y, 0.86 at 20 y, 0.66 at 40 y (verified) — the compounding drag is
+horizon-growing, as the mixture and periodic-conversion equations in
+§4.4 imply.</li>
+<li><strong>Known discrepancies / resolved issues</strong> {#sec:known}
+<ul>
+<li>v1.1.0 shipped two overstated copy claims, now corrected in the live
+page: “typical year ≈ +6.8 %” (actual median +6.6 %, geometric +4.5 %)
+and “0.75 % TER removes ≈ 18 % at 40 y” (actual 16.1 %).</li>
+<li>The <code>ddMed</code> guard (gain must exceed 8 % of contributions
+before drawdown is recorded) suppresses early-plan noise; at 5 y it
+yields 0 % for the median path (verified) — behavior, not bug.</li>
+<li>An assertion harness ships with the consolidated model:
+<code>../verification/run-claims.js</code> re-derives every number
+quoted in this document from the standalone engine
+<code>../engine/cascada.js</code> (39 checks, all passing, 2026-12-01).
+The site page still runs its inline copy until the switch in
+<code>../evaluation.md</code> (Actions 3–8 open).</li>
+</ul></li>
+</ol>
+<h2 id="version-history">Version history</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>2026-11-27</td>
+<td>Initial public model: waterfall, base path, bands.</td>
+</tr>
+<tr>
+<td>1.1.0</td>
+<td>2026-11-27</td>
+<td>TER on sleeves; inflation-indexed fund target; annual rebalancing
+toggle and drift display; contribution-interruption window (<span
+class="math inline">\(y_0\)</span> rule); additive tail jump replacing
+clipped lognormal; common-factor correlation; <code>pUnderReal</code>,
+<code>ddMed</code>; risk-layer disclosure; seed 20260424.</td>
+</tr>
+<tr>
+<td>1.1.0-copy</td>
+<td>2026-12-01</td>
+<td>Corrected “+6.8 % typical year” → “+6.6 % median / +4.5 %
+compounded” and “≈ 18 % TER effect” → “~16 %” in ES/EN UI copy. No
+engine change.</td>
+</tr>
+</tbody>
+</table>
+<h1 class="unnumbered" id="sec:refs">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-barber2000" class="csl-entry" role="listitem">
+Barber, Brad M., and Terrance Odean. 2000. <span>“Trading Is Hazardous
+to Your Wealth: The Common Stock Investment Performance of Individual
+Investors.”</span> <em>The Journal of Finance</em> 55 (2): 773–806. <a
+href="https://doi.org/10.1111/0022-1082.00226">https://doi.org/10.1111/0022-1082.00226</a>.
+</div>
+<div id="ref-benartzi1995" class="csl-entry" role="listitem">
+Benartzi, Shlomo, and Richard H. Thaler. 1995. <span>“Myopic Loss
+Aversion and the Equity Premium Puzzle.”</span> <em>The Quarterly
+Journal of Economics</em> 110 (1): 73–92. <a
+href="https://doi.org/10.2307/2118511">https://doi.org/10.2307/2118511</a>.
+</div>
+<div id="ref-bodie2001" class="csl-entry" role="listitem">
+Bodie, Zvi. 2001. <em>On the Risk of Stocks in the Long Run</em>. SSRN
+Electronic Journal. <a
+href="https://doi.org/10.2139/ssrn.5771">https://doi.org/10.2139/ssrn.5771</a>.
+</div>
+<div id="ref-bollerslev1986" class="csl-entry" role="listitem">
+Bollerslev, Tim. 1986. <span>“Generalized Autoregressive Conditional
+Heteroskedasticity.”</span> <em>Journal of Econometrics</em> 31 (3):
+307–27. <a
+href="https://doi.org/10.1016/0304-4076(86)90063-1">https://doi.org/10.1016/0304-4076(86)90063-1</a>.
+</div>
+<div id="ref-carroll1997" class="csl-entry" role="listitem">
+Carroll, Christopher D. 1997. <span>“Buffer-Stock Saving and the Life
+Cycle/Permanent Income Hypothesis.”</span> <em>The Quarterly Journal of
+Economics</em> 112 (1): 1–55. <a
+href="https://doi.org/10.1162/003355397555109">https://doi.org/10.1162/003355397555109</a>.
+</div>
+<div id="ref-cecchetti1988" class="csl-entry" role="listitem">
+Cecchetti, Stephen, Pok-sang Lam, and Nelson C. Mark. 1988. <em>Mean
+Reversion in Equilibrium Asset Prices</em>. NBER Working Paper 2762.
+National Bureau of Economic Research. <a
+href="https://doi.org/10.3386/w2762">https://doi.org/10.3386/w2762</a>.
+</div>
+<div id="ref-cont2001" class="csl-entry" role="listitem">
+Cont, Rama. 2001. <span>“Empirical Properties of Asset Returns: Stylized
+Facts and Statistical Issues.”</span> <em>Quantitative Finance</em> 1
+(2): 223–36. <a
+href="https://doi.org/10.1080/713665670">https://doi.org/10.1080/713665670</a>.
+</div>
+<div id="ref-demiguel2009" class="csl-entry" role="listitem">
+DeMiguel, Victor, Lorenzo Garlappi, and Raman Uppal. 2009.
+<span>“Optimal Versus Naive Diversification: How Inefficient Is the 1/n
+Portfolio Strategy?”</span> <em>Review of Financial Studies</em> 22 (5):
+1915–53. <a
+href="https://doi.org/10.1093/rfs/hhm075">https://doi.org/10.1093/rfs/hhm075</a>.
+</div>
+<div id="ref-forbes2002" class="csl-entry" role="listitem">
+Forbes, Kristin J., and Roberto Rigobon. 2002. <span>“No Contagion, Only
+Interdependence: Measuring Stock Market Comovements.”</span> <em>The
+Journal of Finance</em> 57 (5): 2223–61. <a
+href="https://doi.org/10.1111/0022-1082.00494">https://doi.org/10.1111/0022-1082.00494</a>.
+</div>
+<div id="ref-graham2005" class="csl-entry" role="listitem">
+Graham, John R., and Campbell R. Harvey. 2005. <em>The Long-Run Equity
+Risk Premium</em>. SSRN Electronic Journal. <a
+href="https://doi.org/10.2139/ssrn.795369">https://doi.org/10.2139/ssrn.795369</a>.
+</div>
+<div id="ref-hubbard1995" class="csl-entry" role="listitem">
+Hubbard, R. Glenn, Jonathan Skinner, and Stephen P. Zeldes. 1995.
+<span>“Precautionary Saving and Social Insurance.”</span> <em>Journal of
+Political Economy</em> 103 (2): 360–99. <a
+href="https://doi.org/10.1086/261987">https://doi.org/10.1086/261987</a>.
+</div>
+<div id="ref-longin2001" class="csl-entry" role="listitem">
+Longin, François, and Bruno Solnik. 2001. <span>“Extreme Correlation of
+International Equity Markets.”</span> <em>The Journal of Finance</em> 56
+(2): 649–76. <a
+href="https://doi.org/10.1111/0022-1082.00340">https://doi.org/10.1111/0022-1082.00340</a>.
+</div>
+<div id="ref-lusardi2014" class="csl-entry" role="listitem">
+Lusardi, Annamaria, and Olivia S. Mitchell. 2014. <span>“The Economic
+Importance of Financial Literacy: Theory and Evidence.”</span>
+<em>Journal of Economic Literature</em> 52 (1): 5–44. <a
+href="https://doi.org/10.1257/jel.52.1.5">https://doi.org/10.1257/jel.52.1.5</a>.
+</div>
+<div id="ref-maclean2010" class="csl-entry" role="listitem">
+MacLean, Leonard C., Edward O. Thorp, and William T. Ziemba. 2010.
+<span>“Long-Term Capital Growth: The Good and Bad Properties of the
+Kelly and Fractional Kelly Capital Growth Criteria.”</span>
+<em>Quantitative Finance</em> 10 (7): 681–87. <a
+href="https://doi.org/10.1080/14697688.2010.506108">https://doi.org/10.1080/14697688.2010.506108</a>.
+</div>
+<div id="ref-mantegna1995" class="csl-entry" role="listitem">
+Mantegna, Rosario N., and H. Eugene Stanley. 1995. <span>“Scaling
+Behaviour in the Dynamics of an Economic Index.”</span> <em>Nature</em>
+376 (6535): 46–49. <a
+href="https://doi.org/10.1038/376046a0">https://doi.org/10.1038/376046a0</a>.
+</div>
+<div id="ref-mehra1985" class="csl-entry" role="listitem">
+Mehra, Rajnish, and Edward C. Prescott. 1985. <span>“The Equity Premium:
+A Puzzle.”</span> <em>Journal of Monetary Economics</em> 15 (2): 145–61.
+<a
+href="https://doi.org/10.1016/0304-3932(85)90061-3">https://doi.org/10.1016/0304-3932(85)90061-3</a>.
+</div>
+<div id="ref-merton1976" class="csl-entry" role="listitem">
+Merton, Robert C. 1976. <span>“Option Pricing When Underlying Stock
+Returns Are Discontinuous.”</span> <em>Journal of Financial
+Economics</em> 3 (1–2): 125–44. <a
+href="https://doi.org/10.1016/0304-405x(76)90022-2">https://doi.org/10.1016/0304-405x(76)90022-2</a>.
+</div>
+<div id="ref-samuelson1971" class="csl-entry" role="listitem">
+Samuelson, Paul A. 1971. <span>“The <span>‘Fallacy’</span> of Maximizing
+the Geometric Mean in Long Sequences of Investing or Gambling.”</span>
+<em>Proceedings of the National Academy of Sciences</em> 68 (10):
+2493–96. <a
+href="https://doi.org/10.1073/pnas.68.10.2493">https://doi.org/10.1073/pnas.68.10.2493</a>.
+</div>
+</div>
+</body>
+</html>

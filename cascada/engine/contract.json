@@ -1,0 +1,42 @@
+{
+  "model": "Cascada",
+  "version": "1.1.0",
+  "engine": "engine/cascada.js",
+  "seed": 20260424,
+  "units": { "money": "household currency unit, nominal unless 'real'", "rates": "percent in input, decimals internally", "years": "integer horizon" },
+  "input": {
+    "monto":    { "type": "number", "default": 50,   "min": 0, "doc": "contribution per period" },
+    "freq":     { "type": "enum",   "default": "weekly", "values": ["weekly", "monthly"], "doc": "periods per year: 52 or 12" },
+    "cur":      { "type": "string", "default": "$",  "maxLen": 3, "doc": "currency symbol, display only" },
+    "inicial":  { "type": "number", "default": 0,    "min": 0, "doc": "initial balance; fills fund first" },
+    "feTarget": { "type": "number", "default": 5000, "min": 0, "doc": "emergency-fund target at year-1 level, indexed by infl" },
+    "anios":    { "type": "integer","default": 10,   "min": 1, "max": 40, "doc": "horizon years" },
+    "rfe":      { "type": "number", "default": 3.0,  "min": -5, "max": 30, "doc": "% deposit rate (fee-free assumption)" },
+    "ridx":     { "type": "number", "default": 7.5,  "min": -5, "max": 40, "doc": "% index sleeve mean return" },
+    "rbond":    { "type": "number", "default": 4.0,  "min": -5, "max": 30, "doc": "% short-bond sleeve mean return" },
+    "infl":     { "type": "number", "default": 2.5,  "min": 0,  "max": 50, "doc": "% inflation (indexation + deflation only)" },
+    "peso":     { "type": "number", "default": 80,   "min": 0,  "max": 100, "doc": "% of post-fund flow to index sleeve" },
+    "costo":    { "type": "number", "default": 0.2,  "min": 0,  "max": 5, "doc": "% annual TER on fund sleeves" },
+    "rebal":    { "type": "enum",   "default": "anual", "values": ["anual", "no"], "doc": "annual rebalancing toggle" },
+    "interrup": { "type": "integer","default": 0,    "min": 0, "max": 24, "doc": "contribution pause (months) from year max(2, ceil(0.2H))" }
+  },
+  "output": {
+    "model": "string", "version": "string", "seed": "number",
+    "params": "normalized input echo (rates as decimals)",
+    "base": {
+      "total": "number", "contributed": "number", "contribPV": "number", "real": "number",
+      "fe": "number", "idx": "number", "bnd": "number",
+      "feDone": "integer|null (year fund target first met)",
+      "gainPct": "number", "years": "array of per-year states [{y, contributed, contribPV, fe, idx, bnd, total, real, feDone}]"
+    },
+    "mc": {
+      "N": "integer (trials actually used)",
+      "pUnder": "number 0-1: P(final < nominal contributions)",
+      "pUnderReal": "number 0-1: P(final deflated < PV contributions)",
+      "ddMed": "number -1..0: median max peak-to-trough decline of gains",
+      "byYear": "array per year {lo95, lo66, med, hi66, hi95}",
+      "final": "same quantile object at horizon"
+    }
+  },
+  "options": { "trials": "integer override (default N=min(10000,max(2500,round(5.5e6/(per*H)))))", "seed": "integer override (UI ships fixed 20260424)" }
+}

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savings &amp; Investment Calculator — Cascada Model | Jaime Lopez - Data Inquiry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+     <link rel="stylesheet" href="/style.css">
+<meta name="theme-color" content="#d90500">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="description" content="Free interactive savings and investment calculator: see how household contributions build an emergency fund and grow a portfolio, with explicit assumptions and projected outcome ranges.">
+<link rel="canonical" href="https://datainquiry.dev/calcs/cascada.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Savings &amp; Investment Calculator — Cascada Model | Jaime Lopez - Data Inquiry">
+<meta property="og:description" content="Interactive model for household savings: emergency fund, index fund and bonds, with transparent assumptions and outcome ranges.">
+<meta property="og:url" content="https://datainquiry.dev/calcs/cascada.html">
+<meta property="og:site_name" content="Jaime Lopez - Data Inquiry">
+<meta property="og:image" content="https://datainquiry.dev/assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Savings & Investment Calculator — Cascada Model","applicationCategory":"FinanceApplication","operatingSystem":"Web browser","url":"https://datainquiry.dev/calcs/cascada.html","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Interactive household savings and investment model with explicit assumptions and projected outcome ranges.","author":{"@type":"Person","name":"Jaime Lopez","sameAs":"https://itisjailop.substack.com"},"publisher":{"@type":"Organization","name":"Data Inquiry","url":"https://datainquiry.dev/"}}</script>
+<style>
+  /* Cascada — app-specific layout; colors/fonts come from /style.css tokens */
+  *{box-sizing:border-box}
+  body{margin:0;padding:0;font-family:var(--sans);background:var(--bg);
+       color:var(--ink);line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);
+         padding:26px 20px 20px;text-align:center;position:relative}
+  header h1{margin:0 0 5px;font-size:1.5rem;font-weight:700;letter-spacing:-0.01em}
+  header p{margin:0;font-size:.85rem;color:var(--muted)}
+  header .brand{font-size:.8rem;letter-spacing:.01em;color:var(--muted);margin-bottom:12px}
+  header .brand b{color:var(--ink)}
+  .lead{margin:0;font-size:.98rem;color:var(--muted);line-height:1.65;font-family:var(--serif)}
+  #diagrama{margin-top:14px}
+  .langsw{position:absolute;top:14px;right:14px;display:flex;gap:4px}
+  .langsw button{flex:none;padding:4px 12px;font-size:.78rem;font-family:inherit;
+       background:transparent;color:var(--muted);border:1px solid var(--line);
+       border-radius:999px;cursor:pointer;transition:all .15s ease}
+  .langsw button:hover{color:var(--ink);border-color:var(--brand)}
+  .langsw button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  main{max-width:1080px;margin:0 auto;padding:22px 20px}
+  .grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+        padding:18px 20px;margin-bottom:18px}
+  .card h2{margin:0 0 13px;font-size:1.05rem;color:var(--ink);
+           border-bottom:1px solid var(--line);padding-bottom:8px}
+  .card h3{margin:18px 0 6px;font-size:.82rem;color:var(--muted);letter-spacing:.03em}
+  label{display:block;font-size:.83rem;color:var(--muted);margin:11px 0 3px}
+  input,select{width:100%;padding:8px 10px;font-size:.95rem;font-family:inherit;
+        border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--brand-ring);outline-offset:1px;border-color:var(--brand)}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .hint{font-size:.85rem;color:var(--muted);margin-top:6px;line-height:1.6;font-family:var(--serif)}
+  .btns{display:flex;gap:10px;margin-top:18px}
+  button{flex:1;padding:10px;font-size:.92rem;font-family:inherit;border:1px solid var(--line);
+        border-radius:8px;cursor:pointer;background:var(--card);color:var(--ink)}
+  #go{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600;
+      transition:background .15s ease}
+  #go:hover{background:var(--brand-2)}
+  #reset{background:transparent;color:var(--muted)}
+  #reset:hover{color:var(--ink);border-color:var(--brand)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .kpi{background:var(--bg);border:1px solid var(--line);
+       border-radius:10px;padding:12px 14px;text-align:center}
+  .kpi .v{font-family:var(--mono);font-size:1.15rem;font-weight:700;color:var(--brand-2)}
+  .kpi .t{font-size:.78rem;color:var(--muted)}
+  .kpi.good .v{color:var(--idx)}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:8px 0 2px}
+  .legend>span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:13px;height:13px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:8px}
+  th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);
+        font-family:var(--mono)}
+  th{color:var(--brand-2);font-weight:700;background:transparent}
+  th:first-child{font-family:var(--sans)}
+  th:first-child,td:first-child{text-align:left;font-family:var(--sans)}
+  tr.hl td{background:var(--brand-soft);font-weight:700}
+  .scen td:first-child{font-weight:600}
+  dl{margin:0}
+  dt{font-weight:700;margin-top:10px;color:var(--ink)}
+  dd{margin:2px 0 0;font-size:.92rem;color:var(--muted);font-family:var(--serif)}
+  .disclaimer{background:var(--warn);border:1px solid var(--warn-line);border-radius:var(--radius);
+              padding:15px 18px;font-size:.88rem;color:var(--warn-ink);margin-bottom:24px;font-family:var(--serif)}
+  .disclaimer strong{color:var(--warn-ink)}
+  footer{max-width:1080px;margin:8px auto 44px;padding:18px 20px 0;font-size:.83rem;
+         color:var(--muted);text-align:center;border-top:1px solid var(--line)}
+  footer a{color:var(--brand)}
+  footer a:hover{color:var(--brand-2)}
+
+  details{border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:14px}
+  details summary{cursor:pointer;padding:11px 14px;font-size:.9rem;font-weight:600;color:var(--ink);
+        list-style:none;display:flex;align-items:center;gap:8px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸";color:var(--brand);transition:transform .15s ease;font-size:.85rem}
+  details[open] summary::before{transform:rotate(90deg)}
+  details .dbox{padding:2px 14px 14px;font-size:.88rem;color:var(--muted);line-height:1.65;font-family:var(--serif)}
+  details .dbox b{color:var(--ink)}
+  .warnnum{border-color:var(--warn-line);background:var(--warn)}
+  .warnnum summary{color:var(--warn-ink)}
+  .warnnum .dbox{color:var(--warn-ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="langsw" role="group" aria-label="Idioma / Language">
+    <button id="langEs">ES</button><button id="langEn">EN</button>
+  </div>
+  <p class="brand"><b>Jaime Lopez</b> · Data Inquiry · <span data-i18n="brandTag"></span></p>
+  <h1 data-i18n="h1"></h1>
+  <p><span data-i18n="modelName"></span> · <span data-i18n="eduLabel"></span></p>
+</header>
+<main>
+<div class="card" style="margin-bottom:20px">
+  <h2 data-i18n="about"></h2>
+  <p class="lead" data-i18n="aboutP"></p>
+  <details id="dMet"><summary data-i18n="metTitle"></summary><div class="dbox" id="metBody"></div></details>
+  <div id="diagrama"></div>
+</div>
+<div class="grid">
+
+  <!-- ============ ENTRADAS ============ -->
+  <section>
+  <div class="card">
+    <h2 data-i18n="dataTitle"></h2>
+
+    <label for="monto" data-i18n="monto"></label>
+    <input type="number" id="monto" value="50" min="1" step="1">
+    <div class="row">
+      <div>
+        <label for="freq" data-i18n="freq"></label>
+        <select id="freq">
+          <option value="weekly" selected data-i18n="optWeekly"></option>
+          <option value="monthly" data-i18n="optMonthly"></option>
+        </select>
+      </div>
+      <div>
+        <label for="cur" data-i18n="cur"></label>
+        <input type="text" id="cur" value="$" maxlength="3">
+      </div>
+    </div>
+
+    <label for="inicial" data-i18n="inicial"></label>
+    <input type="number" id="inicial" value="0" min="0" step="50">
+
+    <label for="fe" data-i18n="fe"></label>
+    <input type="number" id="fe" value="5000" min="0" step="100">
+
+    <label for="anios" data-i18n="anios"></label>
+    <input type="number" id="anios" value="10" min="1" max="40" step="1">
+
+    <h3 data-i18n="params"></h3>
+    <div class="hint" data-i18n="paramsHint"></div>
+    <div class="row">
+      <div><label for="rfe" data-i18n="rfe"></label>
+        <input type="number" id="rfe" value="3.0" step="0.1"></div>
+      <div><label for="ridx" data-i18n="ridx"></label>
+        <input type="number" id="ridx" value="7.5" step="0.1"></div>
+    </div>
+    <div class="row">
+      <div><label for="rbond" data-i18n="rbond"></label>
+        <input type="number" id="rbond" value="4.0" step="0.1"></div>
+      <div><label for="infl" data-i18n="infl"></label>
+        <input type="number" id="infl" value="2.5" step="0.1"></div>
+    </div>
+    <label for="peso" data-i18n="peso"></label>
+    <input type="number" id="peso" value="80" min="0" max="100" step="5">
+    <div class="hint" data-i18n="pesoHint"></div>
+
+    <h3 data-i18n="advTitle"></h3>
+    <label for="costo" data-i18n="costo"></label>
+    <input type="number" id="costo" value="0.2" min="0" max="5" step="0.1">
+    <div class="hint" data-i18n="costoHint"></div>
+    <div class="row">
+      <div><label for="rebal" data-i18n="rebal"></label>
+        <select id="rebal">
+          <option value="anual" data-i18n="optRebalY"></option>
+          <option value="no" data-i18n="optRebalN"></option>
+        </select></div>
+      <div><label for="interrup" data-i18n="interrup"></label>
+        <select id="interrup">
+          <option value="0" data-i18n="optInt0"></option>
+          <option value="6" data-i18n="optInt6"></option>
+          <option value="12" data-i18n="optInt12"></option>
+          <option value="24" data-i18n="optInt24"></option>
+        </select></div>
+    </div>
+
+    <div class="btns">
+      <button id="go" data-i18n="go"></button>
+      <button id="reset" data-i18n="reset"></button>
+    </div>
+  </div>
+  </section>
+
+  <!-- ============ RESULTADOS ============ -->
+  <section>
+    <div class="card">
+      <h2 data-i18n="resumen"></h2>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="evolution"></h2>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--bnd);opacity:.75"></span><span data-i18n="leg66"></span></span>
+        <span><span class="sw" style="background:var(--bnd);opacity:.4"></span><span data-i18n="leg95"></span></span>
+        <span><span class="sw" style="background:var(--gr)"></span><span data-i18n="legContrib"></span></span>
+        <span><span class="sw" style="background:var(--brand)"></span><span data-i18n="legBase"></span></span>
+      </div>
+      <div id="chart1"></div>
+      <div class="hint" id="mcNota"></div>
+      <div class="hint" data-i18n="chartHint"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="composition"></h2>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--fe)"></span><span data-i18n="feName"></span></span>
+        <span><span class="sw" style="background:var(--idx)"></span><span data-i18n="idxName"></span></span>
+        <span><span class="sw" style="background:var(--bnd)"></span><span data-i18n="bondNameLeg"></span></span>
+      </div>
+      <div id="chart2"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="scen"></h2>
+      <table class="scen" id="tblScen"></table>
+      <div class="hint" data-i18n="scenHint"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="detail"></h2>
+      <div style="overflow-x:auto"><table id="tblYear"></table></div>
+    </div>
+
+    <div class="disclaimer" id="disclaimerBox"></div>
+  <details class="warnnum" id="dLim"><summary data-i18n="limTitle"></summary><div class="dbox" id="limBody"></div></details>
+
+    <div class="card">
+      <h2 data-i18n="glossary"></h2>
+      <dl id="glossDl"></dl>
+    </div>
+  </section>
+</div>
+<footer>
+  <span data-i18n="footLine"></span><br>
+  <a href="../index.html" data-i18n="footHome"></a> &middot;
+  <a href="../articles.html" data-i18n="footArticles"></a> &middot;
+  <a href="../guides.html" data-i18n="footGuides"></a> &middot;
+  <a href="../models.html" data-i18n="footModels"></a> &middot;
+  <a href="../about.html#contact" data-i18n="footContact"></a>
+</footer>
+</main>
+
+<script>
+"use strict";
+// Modelo Cascada v1.1.0 — los aportes llenan el fondo de emergencia hasta su meta
+// y rebalsan hacia el portafolio de crecimiento (indexado/bonos). Bilingue ES/EN.
+// v1.1.0 (2026-11-27): costes (TER), meta del fondo indexada a inflación, reequilibrio anual
+// opcional, pausa de aportes, factor común correlado + salto aditivo de cola, mediana y
+// caída máx. en KPIs, pUnder real, clamps en tasas, acordeones de método y límites, N divulgado.
+const MODEL="Cascada", VERSION="1.1.0";
+const $=id=>document.getElementById(id);
+const DEF={monto:50,freq:"weekly",cur:"$",inicial:0,fe:5000,anios:10,rfe:3.0,ridx:7.5,rbond:4.0,infl:2.5,peso:80,costo:0.2,rebal:"anual",interrup:0};
+const IDS=["monto","freq","cur","inicial","fe","anios","rfe","ridx","rbond","infl","peso","costo","rebal","interrup"];
+const CK="calcPlan", CKL="calcLang", CK_DAYS=365;
+
+// ---------- idiomas ----------
+const STR={
+es:{
+  title:"Calculadora de Ahorro e Inversión — Modelo Cascada · Data Inquiry",
+  h1:"Calculadora de Ahorro e Inversión", modelName:"Modelo Cascada",
+  about:"Sobre este modelo",
+  brandTag:"Finanzas y tecnolog\u00eda, con foco en la econom\u00eda cotidiana",
+  eduLabel:"Material educativo",
+  footLine:"Modelo Cascada v1.1.0 · supuestos y método visibles en pantalla · parte de los modelos de Data Inquiry.",
+  footHome:"Inicio", footArticles:"Art\u00edculos", footGuides:"Gu\u00edas", footModels:"Modelos", footContact:"Contacto",
+  aboutP:"Esta calculadora te ayuda a visualizar tu plan de ahorro en dos etapas. Primero, tus aportes construyen un fondo de emergencia hasta la meta que definas. Una vez cubierto, el excedente pasa a un portafolio de crecimiento, repartido entre un fondo indexado y bonos de corto plazo. Los resultados no son una promesa: muestran un rango de escenarios posibles, porque los mercados suben y bajan. Incluye costes anuales, reequilibrio, una posible pausa de aportes y la caída máxima esperada. Ajusta los valores a tu situación y observa cómo cambia el resultado.",
+  dataTitle:"Datos del plan",
+  monto:"Capacidad de ahorro", freq:"Frecuencia", optWeekly:"por semana", optMonthly:"por mes",
+  cur:"Moneda", inicial:"Capital inicial (opcional)",
+  fe:"Fondo de emergencia meta (en dinero de hoy; se indexa a la inflación)", anios:"Horizonte de la proyección (años)",
+  params:"Parámetros del modelo",
+  advTitle:"Costes y reglas del plan",
+  costo:"% Costo anual del portafolio (TER, spreads)",
+  costoHint:"0.05–0.20% en ETFs indexados; 0.5–1.5% en fondos administrados. Un 0.75% constante reduce ~16% el resultado a 40 años.",
+  rebal:"Reequilibrio",
+  optRebalY:"Anual al % elegido", optRebalN:"Sin reequilibrio (deriva)",
+  interrup:"Pausa de aportes",
+  optInt0:"Ninguna", optInt6:"6 meses (desde el 20% del plan)", optInt12:"12 meses", optInt24:"24 meses",
+  metTitle:"Método y supuestos (cómo se calculan las bandas)",
+  limTitle:"Qué no puede responder este modelo",
+  metBody:"<b>Qué es y qué no es.</b> La línea «escenario base» aplica tus tasas fijas todos los años, sin altibajos: es un promedio aritmético, no un resultado probable. Las bandas salen de entre 2,500 y 10,000 trayectorias (según el horizonte) con una capa de riesgo fija: volatilidad gaussiana anual 15.9% (indexado; ~17% al sumar el salto) y 2.3% (fondo de emergencia y bonos), un salto de cola (~−32%) con probabilidad 4% anual independiente entre años y añadido a la muestra normal, y un factor común que correlaciona los tres sleeves (cargas 0.72/0.62/0.55), de modo que pueden caer a la vez. Con 7.5% introducido, la media efectiva del generador es ~6.0%: el salto de cola descuenta deriva. Los rendimientos son independientes entre años (sin agrupamiento de volatilidad), las tasas no reaccionan a la inflación simulada y no hay impuestos. Semilla fija (20260424): reproducible; los extremos de las bandas llevan ~2–4% de error muestral.",
+  limBody:"<b>Límites.</b> El plan supone aportes regulares (la pausa cubre solo una interrupción fija), tasas y moneda constantes en todo el horizonte, y ninguna retirada: no hay fase de desahorro ni cálculo inverso («cuánto debo aportar para llegar a X?»). No modela impuestos, tipo de cambio para hogares no estadounidenses, crédito de los bonos ni el costo de oportunidad de la liquidez. Para horizontes menores a 3 años, o cuando el objetivo real es solo el fondo de emergencia, usa el plan como comparación, no como pronóstico.",
+  paramsHint:"Tasas anuales aproximadas; puedes ajustarlas. Son supuestos de largo plazo, no pronósticos del próximo año. Ojo: 7.5% es una media aritmética, no el año típico: con la volatilidad del modelo la mediana ronda +6.6% y lo que crece compuesto a largo plazo es ~4.5%; en ~1 de cada 3 años el fondo indexado pierde.",
+  rfe:"% Fondo de emergencia", ridx:"% Fondo indexado", rbond:"% Bonos corto plazo", infl:"% Inflación",
+  peso:"Asignación del aporte después de completar el fondo de emergencia",
+  pesoHint:"% al fondo indexado · el resto a bonos de corto plazo.",
+  go:"Calcular", reset:"↺ Restablecer valores por defecto",
+  resumen:"Resumen",
+  kpiContrib:n=>"Capital aportado en "+n+" años",
+  kpiTotal:"Escenario base (determinista)",
+  kpiMed:"Resultado típico (mediana): la mitad queda por debajo",
+  kpiDD:"Caída máx. típica de las ganancias (no del saldo)",
+  kpiGain:p=>`Ganancia por rendimientos (${p>=0?"+":""}${p}%)`,
+  kpiReal:(pv,pct)=>"En dinero de hoy, descontada la inflación ("+pct+")",
+  kpiWhenFe:t=>"Cuándo se completa el fondo de emergencia ("+t+")",
+  year:"Año", yearN:y=>"Año "+y,
+  evolution:"Evolución del capital en el tiempo",
+  leg66:"Rango probable (2 de cada 3)", leg95:"Rango amplio (19 de cada 20)",
+  legContrib:"Capital aportado", legBase:"Escenario base",
+  mcNota:(n,tot,med,pu,pr,dd)=>`<b>Cómo leer el gráfico:</b> la línea es la trayectoria determinista con tus tasas fijas (${tot}); en ${n} trayectorias simuladas la media resulta menor y la mediana (${med}) menor aún, porque los años malos se componen. Probabilidad de acabar por debajo de lo aportado: <b>${pu}%</b> contra aportes nominales, <b>${pr}%</b> contra su valor real. Caída máxima típica de las ganancias: <b>${dd}</b>. Las bandas usan volatilidad fija (15.9% indexado, 2.3% sleeves seguros) con factor común correlado; detalle en "Método y supuestos".`,
+  chartHint:"La banda que se abre con el tiempo no es un error: es la incertidumbre acumulándose. Años buenos y malos se alternan, y el rango se ensancha cuanto más lejos miras.",
+  composition:"Composición del patrimonio",
+  feName:"Fondo de emergencia", idxName:"Fondo indexado", bondNameLeg:"Bonos corto plazo",
+  scen:"Escenarios al final del horizonte",
+  thPct:"Resultado final", thVal:"Valor", thGain:"Ganancia", thOver:"% sobre lo aportado",
+  scenRows:[["Muy desfavorable (rara vez tan bajo)","lo95"],
+            ["Desfavorable (2 de cada 3 quedan por encima)","lo66"],
+            ["Resultado típico (la mitad queda por debajo)","med",1],
+            ["Favorable (2 de cada 3 quedan por debajo)","hi66"],
+            ["Muy favorable (rara vez tan alto)","hi95"]],
+  scenHint:"Dos de cada tres resultados terminan dentro del rango central; diecinueve de cada veinte, dentro del rango amplio. Ten presente que en un mal año el fondo indexado puede caer en torno a −20%, y mucho más en el peor caso histórico.",
+  detail:"Detalle año por año",
+  thYear:"Año", thContrib:"Aportado", thFE:"F. emergencia", thIdx:"Indexado", thBond:"Bonos",
+  thTotal:"Total", thRealHoy:"Real (hoy)",
+  disclaimer:"<strong>⚠️ Solo material educativo — no es asesoría financiera.</strong><br>Las cifras proyectadas son nominales y anteriores a impuestos. El rendimiento pasado no garantiza resultados futuros: ninguna cifra está asegurada y los mercados pueden bajar. Las decisiones finales y su ejecución son responsabilidad de cada persona. Se recomienda consultar a un asesor calificado antes de invertir. El principal riesgo no proviene del mercado: consiste en vender en pánico y convertir una caída temporal en una pérdida permanente.",
+  glossary:"Glosario",
+  gloss:[["Capital aportado","Dinero destinado al plan desde el ingreso, período a período. No es ganancia."],
+    ["Rendimiento","Lo que el dinero genera solo (intereses, valorización). Es la «ganancia»."],
+    ["Interés compuesto","Los rendimientos generan nuevos rendimientos. Es el motor del largo plazo."],
+    ["Fondo de emergencia","Reserva líquida para imprevistos. No es inversión: es un seguro."],
+    ["Fondo indexado","Réplica barata de un mercado amplio (p. ej. S&amp;P 500)."],
+    ["Bonos de corto plazo","Deuda pública de muy corto plazo, menos volátil que la renta variable."],
+    ["Nominal vs. real","Nominal = el número del extracto. Real = lo que ese número puede comprar hoy (descontada la inflación)."],
+    ["Inflación","Aumento sostenido de precios: erosiona el poder adquisitivo del efectivo."],
+    ["Drawdown (caída temporal)","Descenso del valor desde el pico anterior hasta el punto más bajo."],
+    ["Media geométrica","El promedio correcto cuando hay capitalización: penaliza las pérdidas, a diferencia del promedio simple."],
+    ["Volatilidad","Cuánto oscila el rendimiento de un año a otro. Convierte una media de 7.5% en una mediana de ~6.6% y un crecimiento compuesto de ~4.5%, y hace posibles años de −30%."],
+    ["Coste anual (TER)","Comisión que el producto cobra cada año sobre el saldo. No aparece en el extracto: se descuenta del valor y su efecto se compone."],
+    ["Reequilibrio","Volver cada año al % elegido entre indexado y bonos. Sin él, la cartera deriva hacia el activo que más sube."]],
+  // diagrama y gráficos
+  axisYears:"Años", anBase:"escenario base", anContrib:"aportado", anHi95:"95% sup.", anLo95:"95% inf.",
+  dFase1:"FASE 1 · PROTECCIÓN", dFase2:"FASE 2 · CRECIMIENTO", dAportes:"Aportes",
+  dMeta:"meta", dGoalMet:"meta cumplida →", dBondBox:"Bonos de corto plazo",
+  dWeekly:"semanal", dMonthly:"mensual", dAnnual:"anual"
+},
+en:{
+  title:"Savings & Investment Calculator — Cascada Model · Data Inquiry",
+  h1:"Savings & Investment Calculator", modelName:"Cascada Model",
+  about:"About this model",
+  brandTag:"Finance & technology, with an emphasis on everyday economics",
+  eduLabel:"Educational material",
+  footLine:"Cascada model v1.1.0 · assumptions and method shown on screen · part of the Data Inquiry models.",
+  footHome:"Home", footArticles:"Articles", footGuides:"Guides", footModels:"Models", footContact:"Contact",
+  aboutP:"This calculator helps you picture your savings plan in two stages. First, your contributions build an emergency fund up to the target you set. Once that is covered, the surplus moves into a growth portfolio, split between an index fund and short-term bonds. The result is not a promise: it shows a range of possible outcomes, because markets rise and fall. It includes annual costs, rebalancing, a possible contribution pause and the expected maximum drop. Adjust the values to your situation and watch how the picture changes.",
+  dataTitle:"Plan data",
+  monto:"Saving capacity", freq:"Frequency", optWeekly:"weekly", optMonthly:"monthly",
+  cur:"Currency", inicial:"Initial capital (optional)",
+  fe:"Emergency fund target (today's money; indexed to inflation)", anios:"Projection horizon (years)",
+  params:"Model parameters",
+  advTitle:"Costs and plan rules",
+  costo:"% Annual portfolio cost (TER, spreads)",
+  costoHint:"0.05–0.20% for index ETFs; 0.5–1.5% for managed funds. A constant 0.75% removes ~16% of the 40-year outcome.",
+  rebal:"Rebalancing",
+  optRebalY:"Annual, back to chosen %", optRebalN:"None (let it drift)",
+  interrup:"Contribution pause",
+  optInt0:"None", optInt6:"6 months (from 20% into the plan)", optInt12:"12 months", optInt24:"24 months",
+  metTitle:"Method and assumptions (how the bands are computed)",
+  limTitle:"What this model cannot answer",
+  metBody:"<b>What it is.</b> The “base scenario” line applies your fixed rates every year, without swings: an arithmetic average, not a likely outcome. Bands come from 2,500–10,000 paths (depending on horizon) with a fixed risk layer: annual Gaussian volatility 15.9% (index; ~17% including the jump) and 2.3% (fund and bonds), a tail jump (~−32%) with 4% yearly probability, independent across years, added on top of the normal draw, and a common factor correlating the three sleeves (loadings 0.72/0.62/0.55) so they can fall together. With 7.5% entered, the generator’s effective mean is ~6.0%: the tail jump subtracts drift. Returns are independent across years (no volatility clustering), rates do not react to simulated inflation, and there are no taxes. Fixed seed (20260424): reproducible; band edges carry ~2–4% sampling error.",
+  limBody:"<b>Limits.</b> The plan assumes regular contributions (the pause covers only a fixed interruption), constant rates and currency across the horizon, and no withdrawals: there is no decumulation phase and no inverse solve (“how much do I need to save to reach X?”). It does not model taxes, exchange rates for non-US households, bond credit quality, or the opportunity cost of liquidity. For horizons under 3 years, or when the real goal is only the emergency fund, use the plan as a comparison, not a forecast.",
+  paramsHint:"Approximate annual rates you can adjust. These are long-term assumptions, not a forecast for next year. Note: 7.5% is an arithmetic mean, not the typical year — with the model's volatility the median year is ~+6.6% and the long-run compounded rate is ~4.5%, and in roughly 1 year in 3 the index fund loses.",
+  rfe:"% Emergency fund", ridx:"% Index fund", rbond:"% Short-term bonds", infl:"% Inflation",
+  peso:"Contribution allocation after the emergency fund is complete",
+  pesoHint:"% to the index fund · the remainder to short-term bonds.",
+  go:"Calculate", reset:"↺ Reset to defaults",
+  resumen:"Summary",
+  kpiContrib:n=>"Capital contributed over "+n+" years",
+  kpiTotal:"Base scenario (deterministic)",
+  kpiMed:"Typical outcome (median): half of cases fall below",
+  kpiDD:"Typical max drop of gains (not of the balance)",
+  kpiGain:p=>`Gain from returns (${p>=0?"+":""}${p}%)`,
+  kpiReal:(pv,pct)=>"In today's money, after inflation ("+pct+")",
+  kpiWhenFe:t=>"When the emergency fund completes ("+t+")",
+  year:"Year", yearN:y=>"Year "+y,
+  evolution:"Capital growth over time",
+  leg66:"Likely range (2 in 3)", leg95:"Wide range (19 in 20)",
+  legContrib:"Capital contributed", legBase:"Base scenario",
+  mcNota:(n,tot,med,pu,pr,dd)=>`<b>How to read the chart:</b> the line is the deterministic path at your fixed rates (${tot}); across ${n} simulated paths the mean is lower and the median (${med}) lower still, because bad years compound. Probability of finishing below what you contributed: <b>${pu}%</b> nominal, <b>${pr}%</b> in purchasing-power terms. Typical maximum drop of gains: <b>${dd}</b>. Bands use fixed volatility (15.9% index, 2.3% safe sleeves) with a correlated common factor; see "Method and assumptions".`,
+  chartHint:"The band that widens over time is not an error: it is uncertainty accumulating. Good and bad years alternate, and the range grows the further ahead you look.",
+  composition:"Net worth composition",
+  feName:"Emergency fund", idxName:"Index fund", bondNameLeg:"Short-term bonds",
+  scen:"Outcomes at the end of the horizon",
+  thPct:"Final outcome", thVal:"Value", thGain:"Gain", thOver:"% over contributed",
+  scenRows:[["Very unfavorable (rarely this low)","lo95"],
+            ["Unfavorable (2 in 3 end above this)","lo66"],
+            ["Typical outcome (half fall below)","med",1],
+            ["Favorable (2 in 3 end below this)","hi66"],
+            ["Very favorable (rarely this high)","hi95"]],
+  scenHint:"Two out of three outcomes land within the inner range; nineteen out of twenty within the wider one. Keep in mind that in a bad year the index fund can fall around −20%, and far more in the worst case on record.",
+  detail:"Year-by-year detail",
+  thYear:"Year", thContrib:"Contributed", thFE:"Emergency fund", thIdx:"Index", thBond:"Bonds",
+  thTotal:"Total", thRealHoy:"Real (today)",
+  disclaimer:"<strong>⚠️ Educational material only — not financial advice.</strong> Projected figures are nominal and pre-tax. Past performance does not guarantee future results: no figure is assured and markets may decline. Final decisions and their execution are each person's responsibility. Consulting a qualified adviser before investing is recommended. The main risk does not come from the market: it lies in selling in panic and turning a temporary decline into a permanent loss.",
+  glossary:"Glossary",
+  gloss:[["Contributed capital","Money allocated to the plan from income, period after period. It is not gain."],
+    ["Return","What money generates on its own (interest, appreciation). It is the 'gain'."],
+    ["Compound interest","Returns generate new returns. It is the engine of the long term."],
+    ["Emergency fund","Liquid reserve for contingencies. Not an investment: insurance."],
+    ["Index fund","Low-cost replica of a broad market (e.g. S&amp;P 500)."],
+    ["Short-term bonds","Very short-term public debt, less volatile than equities."],
+    ["Nominal vs. real","Nominal = the number on the statement. Real = what that number can buy today (after inflation)."],
+    ["Inflation","Sustained rise in prices: it erodes the purchasing power of cash."],
+    ["Drawdown (temporary decline)","Decline in value from the previous peak to the lowest point."],
+    ["Geometric mean","The correct average when compounding applies: it penalizes losses, unlike the simple mean."],
+    ["Volatility","How much returns swing year to year. It turns a 7.5% mean into a ~6.6% median year and ~4.5% compounded growth, and makes −30% years possible."],
+    ["Annual cost (TER)","The fee a product charges on the balance each year. It never appears on a statement: it is deducted from value and compounds over time."],
+    ["Rebalancing","Returning each year to the chosen index/bond split. Without it, the portfolio drifts toward whatever rose most."]],
+  axisYears:"Years", anBase:"base scenario", anContrib:"contributed", anHi95:"95% upper", anLo95:"95% lower",
+  dFase1:"PHASE 1 · PROTECTION", dFase2:"PHASE 2 · GROWTH", dAportes:"Contributions",
+  dMeta:"target", dGoalMet:"goal met →", dBondBox:"Short-term bonds",
+  dWeekly:"weekly", dMonthly:"monthly", dAnnual:"per year"
+}};
+
+// ---------- deteccion y estado de idioma ----------
+function detectLang(){
+  const nav=((navigator.language||navigator.userLanguage||"es")+"").toLowerCase();
+  return nav.startsWith("en")?"en":"es";
+}
+let LANG=null;
+function S(){return STR[LANG];}
+function loc(){return LANG==="es"?"es-ES":"en-US";}
+
+// ---------- formato numerico local ----------
+function fmtInt(v){return Math.round(v).toLocaleString(loc());}
+function fmt1(x){return x.toLocaleString(loc(),{minimumFractionDigits:1,maximumFractionDigits:1});}
+const fmtM=(v,cur)=>(v<0?"\u2212":"")+cur+fmtInt(Math.abs(v));
+
+// ---------- entradas ----------
+function inputs(){
+  const iv=parseInt((($("interrup")||{}).value)||"0",10);
+  return {
+    monto:Math.max(0,num("monto")), freq:$("freq").value, cur:$("cur").value.trim()||"$",
+    inicial:Math.max(0,num("inicial")), feTarget:Math.max(0,num("fe")),
+    anios:Math.min(40,Math.max(1,Math.round(num("anios")))),
+    rfe:clamp(num("rfe"),-5,30)/100, ridx:clamp(num("ridx"),-5,40)/100,
+    rbond:clamp(num("rbond"),-5,30)/100, infl:clamp(num("infl"),0,50)/100,
+    costo:clamp(num("costo"),0,5)/100,
+    pesoIdx:Math.min(100,Math.max(0,num("peso")))/100,
+    rebal:(($("rebal")||{}).value||"anual")==="anual",
+    interrup:isNaN(iv)?0:Math.min(24,Math.max(0,iv))
+  };
+}
+function clamp(x,lo,hi){return Math.min(hi,Math.max(lo,x));}
+function num(id){
+  let s=$(id).value;
+  if(s===""||s==null)s=DEF[id];                 // campo vacio o invalido para el navegador: no usar 0
+  const v=parseFloat(String(s).trim().replace(",",".")); // tolerante con comas tecleadas
+  return isFinite(v)?v:0;
+}
+
+// ---- core: one period-based simulation, records end-of-year points ----
+function simulate(p){
+  const per = p.freq==="weekly"?52:12;
+  const g=ann=>Math.pow(1+ann,1/per)-1;
+  // v1.1: costes (TER) sobre los sleeves del portafolio; el depósito se asume sin comisión
+  const gIdx=g(Math.max(p.ridx-p.costo,-0.5)), gFe=g(p.rfe), gBd=g(Math.max(p.rbond-p.costo,-0.5));
+  const y0=Math.max(2,Math.ceil(p.anios*0.2));           // la pausa de aportes empieza en y0
+  let skipLeft=Math.round(p.interrup*per/12);
+  let fe=0, idx=0, bnd=0, contributed=0, contribPV=0, feDone=null;
+  if(p.inicial>0){ fe=Math.min(p.inicial,p.feTarget); const rest=p.inicial-fe; idx=rest*p.pesoIdx; bnd=rest*(1-p.pesoIdx); contributed=p.inicial; contribPV=p.inicial; }
+  const years=[{y:0,contributed,contribPV:contributed,fe,idx,bnd,total:fe+idx+bnd,real:fe+idx+bnd,feDone}];
+  for(let y=1;y<=p.anios;y++){
+    let tgt=0;
+    for(let k=0;k<per;k++){
+      fe*=(1+gFe); idx*=(1+gIdx); bnd*=(1+gBd);
+      let paused=false, c=p.monto;
+      if(y>=y0 && skipLeft>0){ skipLeft--; c=0; paused=true; }
+      tgt=p.feTarget*Math.pow(1+p.infl,y-1+(k+1)/per);   // v1.1: meta del fondo indexada a la inflación
+      if(fe<tgt){ const room=tgt-fe; const toFe=Math.min(c,room); fe+=toFe; c-=toFe; }
+      idx+=c*p.pesoIdx; bnd+=c*(1-p.pesoIdx);
+      if(!paused){ contributed+=p.monto; contribPV+=p.monto/Math.pow(1+p.infl,(y-1+(k+1)/per)); }
+    }
+    if(p.rebal){ const v=idx+bnd; idx=v*p.pesoIdx; bnd=v*(1-p.pesoIdx); }   // v1.1: reequilibrio anual
+    if(feDone===null && fe>=tgt-0.5) feDone=y;
+    const total=fe+idx+bnd;
+    years.push({y,contributed,contribPV,fe,idx,bnd,total,real:total/Math.pow(1+p.infl,y),feDone});
+  }
+  return years;
+}
+
+// ---------- Monte-Carlo (v1.1: factor común correlado, salto aditivo, costes,
+// reequilibrio, pausa de aportes, caída máxima ex-aportes y probabilidad real) ----------
+// Capa de riesgo (constantes; divulgadas en el acordeón "Método y supuestos"):
+const SIG_IDX=0.159, SIG_SAFE=0.023, P_JUMP=0.04, JUMP_MU=-0.317, JUMP_SD=0.08;
+const RHO={idx:0.72, bond:0.62, fe:0.55};   // carga de cada sleeve al factor común anual
+function makeRng(seed){let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296);}
+function monteCarlo(p,trials){
+  const per0=p.freq==="weekly"?52:12;
+  trials=trials||Math.min(10000,Math.max(2500,Math.round(5.5e6/(per0*p.anios))));
+  const rnd=makeRng(20260424);
+  const randn=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const per=p.freq==="weekly"?52:12;
+  const y0=Math.max(2,Math.ceil(p.anios*0.2));
+  const out=[];for(let y=1;y<=p.anios;y++)out.push([]);
+  const dds=[],paidT=[],paidPVt=[];
+  for(let t=0;t<trials;t++){
+    let fe=0, idx=0, bnd=0, paid=p.inicial, paidPV=p.inicial, skipLeft=Math.round(p.interrup*per/12), exPeak=0, dd=0;
+    if(p.inicial>0){fe=Math.min(p.inicial,p.feTarget);const rest=p.inicial-fe;idx=rest*p.pesoIdx;bnd=rest*(1-p.pesoIdx);}
+    for(let y=1;y<=p.anios;y++){
+      const common=randn();   // factor común: sorpresa de inflación/tasas que golpea a la vez
+      let rIdx=p.ridx-p.costo+SIG_IDX*(Math.sqrt(1-RHO.idx*RHO.idx)*randn()+RHO.idx*common);
+      if(rnd()<P_JUMP) rIdx+=JUMP_MU+randn()*JUMP_SD;   // salto ADITIVO: cola sin techo artificial
+      const rFe=p.rfe+SIG_SAFE*(Math.sqrt(1-RHO.fe*RHO.fe)*randn()+RHO.fe*common);
+      const rBd=p.rbond-p.costo+SIG_SAFE*(Math.sqrt(1-RHO.bond*RHO.bond)*randn()+RHO.bond*common);
+      const wIdx=Math.pow(1+Math.max(rIdx,-0.9),1/per)-1,
+            wFe=Math.pow(1+Math.max(rFe,-0.5),1/per)-1,
+            wBd=Math.pow(1+Math.max(rBd,-0.5),1/per)-1;
+      for(let k=0;k<per;k++){
+        fe*=1+wFe; idx*=1+wIdx; bnd*=1+wBd;
+        let c=p.monto;
+        if(y>=y0 && skipLeft>0){ skipLeft--; c=0; }
+        paid+=c; paidPV+=c/Math.pow(1+p.infl,y-1+(k+1)/per);   // mismo criterio que contribPV
+        const tgt=p.feTarget*Math.pow(1+p.infl,y-1+(k+1)/per);   // meta indexada (igual que simulate)
+        if(fe<tgt){const room=tgt-fe;const toFe=Math.min(c,room);fe+=toFe;c-=toFe;}
+        idx+=c*p.pesoIdx; bnd+=c*(1-p.pesoIdx);
+        const ex=fe+idx+bnd-paid;                 // ganancia ex-aportes: base del drawdown real
+        if(ex>exPeak)exPeak=ex; if(exPeak>Math.max(100,0.08*paid)) dd=Math.min(dd,(ex-exPeak)/exPeak);
+      }
+      if(p.rebal){const v=idx+bnd; idx=v*p.pesoIdx; bnd=v*(1-p.pesoIdx);}
+      out[y-1].push(fe+idx+bnd);
+    }
+    dds.push(dd); paidT.push(paid); paidPVt.push(paidPV);
+  }
+  const q=(a,f)=>{a.sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))];};
+  const res=out.map(a=>({lo95:q(a,0.025),lo66:q(a,1/6),med:q(a,0.5),hi66:q(a,5/6),hi95:q(a,0.975)}));
+  const defl=Math.pow(1+p.infl,p.anios), last=out[out.length-1];
+  res.pUnder=last.filter((v,i)=>v<paidT[i]).length/trials;          // vs aportes reales, nominal
+  res.pUnderReal=last.filter((v,i)=>v/defl<paidPVt[i]).length/trials;  // vs aportes traídos a hoy (igual que el KPI real)
+  res.ddMed=q(dds,0.5);
+  res.N=trials;
+  return res;
+}
+
+// ---------- diagrama del modelo ----------
+function diagram(p){
+  const T=S(), W=760,H=268;
+  const pctF=r=>fmt1(r*100)+" % "+T.dAnnual;
+  const frec=p.freq==="weekly"?T.dWeekly:T.dMonthly;
+  const box=(x,y,w,h,col,title,sub)=>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" style="fill:${col};stroke:${col}" fill-opacity="0.10" stroke-width="1.6"/>`+
+    `<text x="${x+w/2}" y="${y+h/2-3}" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:var(--ink)">${title}</text>`+
+    `<text x="${x+w/2}" y="${y+h/2+15}" text-anchor="middle" font-size="11" style="fill:${col}">${sub}</text>`;
+  const arr=(x1,y1,x2,y2,col,dash)=>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:${col}" stroke-width="2" ${dash?'stroke-dasharray="6 5"':""} marker-end="url(#arrD)"/>`;
+  const lbl=(x,y,t,col,wgt)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-weight="${wgt||"400"}" style="fill:${col}">${t}</text>`;
+  const fase=(y,t)=>`<text x="18" y="${y}" font-size="10.5" font-weight="700" letter-spacing=".08em" style="fill:var(--muted)">${t}</text>`;
+  const gr="var(--gr)", bl="var(--fe)", br="var(--idx)", tn="var(--bnd)";
+  return `<svg viewBox="0 0 ${W} ${H}">
+    <defs><marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+    ${fase(16,T.dFase1)}
+    ${box(18,26,140,56,gr,T.dAportes,fmtM(p.monto,p.cur)+" "+frec)}
+    ${box(250,26,220,56,bl,T.feName,T.dMeta+" "+fmtM(p.feTarget,p.cur)+" · "+pctF(p.rfe))}
+    ${arr(158,54,246,54,gr)}${lbl(202,46,"100 %","var(--muted)")}
+    ${arr(360,82,360,104,tn,1)}
+    ${lbl(500,100,T.dGoalMet,"var(--muted)")}
+    ${fase(132,T.dFase2)}
+    ${box(18,142,140,56,gr,T.dAportes,fmtM(p.monto,p.cur)+" "+frec)}
+    ${box(520,140,222,48,br,T.idxName,pctF(p.ridx))}
+    ${box(520,200,222,48,tn,T.dBondBox,pctF(p.rbond))}
+    ${arr(158,162,516,164,gr)}${lbl(330,154,(p.pesoIdx*100).toFixed(0)+" %","var(--muted)",700)}
+    ${arr(158,182,516,224,gr)}${lbl(330,208,((1-p.pesoIdx)*100).toFixed(0)+" %","var(--muted)",700)}
+  </svg>`;
+}
+
+// ---------- chart helpers ----------
+const CW=760,CH=380,CL=64,CR=16,CT=14,CB=40;
+function frame(p,my){
+  const x=y=>CL+(y/p.anios)*(CW-CR-CL), vy=v=>CH-CB-(v/my)*(CH-CT-CB);
+  let g=`<rect x="${CL}" y="${CT}" width="${CW-CL-CR}" height="${CH-CT-CB}" style="fill:var(--card);stroke:var(--line)"/>`;
+  for(let i=0;i<=5;i++){const v=my*i/5;
+    g+=`<line x1="${CL}" y1="${vy(v)}" x2="${CW-CR}" y2="${vy(v)}" style="stroke:var(--line)"/>`+
+      `<text x="${CL-8}" y="${vy(v)+4}" font-size="11" style="fill:var(--muted)" text-anchor="end">${p.cur}${fmtInt(v)}</text>`;}
+  const ticks=Math.min(p.anios,10);
+  for(let i=0;i<=ticks;i++){const y=Math.round(p.anios*i/ticks);
+    g+=`<text x="${x(y)}" y="${CH-CB+18}" font-size="11" style="fill:var(--muted)" text-anchor="middle">${y}</text>`;}
+  g+=`<text x="${CW/2}" y="${CH-6}" font-size="12" style="fill:var(--muted)" text-anchor="middle">${S().axisYears}</text>`;
+  return {x,vy,g};
+}
+
+// ---------- chart 1: aportado + media + real + abanico Monte-Carlo ----------
+function chart1(years,p,fan){
+  const T=S(), W=CW,H=CH;
+  const my=Math.max(fan[fan.length-1].hi95,...years.map(r=>r.total),1)*1.03;
+  const {x,vy,g}=frame(p,my);
+  const line=(key,col,dash,w)=>`<path d="${years.map((r,i)=>(i?"L":"M")+x(r.y).toFixed(1)+" "+vy(r[key]).toFixed(1)).join(" ")}" style="fill:none;stroke:${col}" stroke-width="${w||2.4}" ${dash?'stroke-dasharray="5 4"':""}/>`;
+  const pts=key=>[{y:0,v:years[0].total}].concat(fan.map((f,i)=>({y:i+1,v:f[key]})));
+  const band=(loK,hiK,op)=>{
+    const hi=pts(hiK),lo=pts(loK);
+    const up=hi.map((d,i)=>(i?"L":"M")+x(d.y).toFixed(1)+" "+vy(d.v).toFixed(1)).join(" ");
+    const dn=lo.slice().reverse().map(d=>"L"+x(d.y).toFixed(1)+" "+vy(d.v).toFixed(1)).join(" ");
+    return `<path d="${up} ${dn} Z" style="fill:var(--bnd)" fill-opacity="${op}" stroke="none"/>`;};
+  const last=years[years.length-1],fL=fan[fan.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}">
+    ${g}
+    ${band("lo95","hi95",0.13)}
+    ${band("lo66","hi66",0.25)}
+    ${line("contributed","var(--gr)",1,2)}
+    ${line("total","var(--fe)",0,2.6)}
+    <circle cx="${x(p.anios)}" cy="${vy(last.total)}" r="4" style="fill:var(--fe)"/>
+    <text x="${x(p.anios)-8}" y="${vy(last.total)-9}" font-size="12.5" font-weight="700" style="fill:var(--fe)" text-anchor="end">${T.anBase} ${fmtM(last.total,p.cur)}</text>
+    <text x="${x(p.anios)-8}" y="${vy(fL.hi95)-3}" font-size="10.5" style="fill:var(--muted)" text-anchor="end">${T.anHi95} ${fmtM(fL.hi95,p.cur)}</text>
+    <text x="${x(p.anios)-8}" y="${vy(fL.lo95)+12}" font-size="10.5" style="fill:var(--muted)" text-anchor="end">${T.anLo95} ${fmtM(fL.lo95,p.cur)}</text>
+    <circle cx="${x(p.anios)}" cy="${vy(last.contributed)}" r="3.5" style="fill:var(--gr)"/>
+    <text x="${x(p.anios)-8}" y="${vy(last.contributed)+16}" font-size="12" style="fill:var(--muted)" text-anchor="end">${T.anContrib} ${fmtM(last.contributed,p.cur)}</text>
+  </svg>`;
+}
+
+// ---------- chart 2: stacked composition ----------
+function chart2(years,p){
+  const my=Math.max(...years.map(r=>r.total),1);
+  const {x,vy,g}=frame(p,my);
+  const data=years.map(r=>({y:r.y,fe:r.fe,idx:r.fe+r.idx,total:r.total}));
+  const band=(lo,hi,col)=>{
+    const up=data.map((d,i)=>(i?"L":"M")+x(d.y).toFixed(1)+" "+vy(d[hi]).toFixed(1)).join(" ");
+    const dn=[...data].reverse().map(d=>"L"+x(d.y).toFixed(1)+" "+vy(d[lo]||0).toFixed(1)).join(" ");
+    return `<path d="${up} ${dn} Z" style="fill:${col};stroke:${col}" fill-opacity="0.5"/>`;};
+  return `<svg viewBox="0 0 ${CW} ${CH}">${g}${band(null,"fe","var(--fe)")}${band("fe","idx","var(--idx)")}${band("idx","total","var(--bnd)")}</svg>`;
+}
+
+// ---------- render ----------
+function render(){
+  const T=S(), p=inputs();
+  const base=simulate(p);
+  const fan=monteCarlo(p);
+  const last=base[base.length-1];
+  const gan=last.total-last.contributed;
+  const feRow=base.find(r=>r.feDone);
+  const feDone=feRow?feRow.feDone:null;
+  const pct=last.contributed?gan/last.contributed*100:0;
+  const realPct=last.contribPV?(last.real-last.contribPV)/last.contribPV*100:0;
+  const sPct=x=>(x>=0?"+":"\u2212")+fmt1(Math.abs(x))+"%";
+
+  $("kpis").innerHTML=`
+    <div class="kpi"><div class="v">${fmtM(last.contributed,p.cur)}</div><div class="t">${T.kpiContrib(p.anios)}</div></div>
+    <div class="kpi"><div class="v">${fmtM(last.total,p.cur)}</div><div class="t">${T.kpiTotal}</div></div>
+    <div class="kpi good"><div class="v">${fmtM(gan,p.cur)}</div><div class="t">${T.kpiGain(pct>=0?fmt1(pct):"-"+fmt1(Math.abs(pct)))}</div></div>
+    <div class="kpi"><div class="v">${fmtM(last.real,p.cur)}</div><div class="t">${T.kpiReal(fmtM(last.contribPV,p.cur),sPct(realPct))}</div></div>
+    <div class="kpi"><div class="v">${fmtM(fan[fan.length-1].med,p.cur)}</div><div class="t">${T.kpiMed}</div></div>
+    <div class="kpi"><div class="v">${feDone?T.yearN(feDone):"—"}</div><div class="t">${T.kpiWhenFe(fmtM(p.feTarget,p.cur))}</div></div>
+    <div class="kpi"><div class="v">${(fan.ddMed*100).toFixed(0)}%</div><div class="t">${T.kpiDD}</div></div>`;
+
+  $("diagrama").innerHTML=diagram(p);
+  $("chart1").innerHTML=chart1(base,p,fan);
+  $("mcNota").innerHTML=T.mcNota(fmtInt(fan.N),fmtM(last.total,p.cur),fmtM(fan[fan.length-1].med,p.cur),
+                                 fmt1(fan.pUnder*100)+"%",fmt1(fan.pUnderReal*100)+"%",
+                                 fmt1(Math.abs(fan.ddMed)*100)+"%");
+  $("chart2").innerHTML=chart2(base,p);
+
+  // scenarios: percentiles of the Monte-Carlo fan at the final year
+  const FL=fan[fan.length-1],C=last.contributed;
+  let sh=`<tr><th>${T.thPct}</th><th>${T.thVal}</th><th>${T.thGain}</th><th>${T.thOver}</th></tr>`;
+  for(const [name,key,hl] of T.scenRows){
+    const v=FL[key];
+    sh+=`<tr class="${hl?"hl":""}"><td>${name}</td><td>${fmtM(v,p.cur)}</td><td>${fmtM(v-C,p.cur)}</td><td>${(v-C)/C*100>=0?"+":""}${fmt1((v-C)/C*100)}%</td></tr>`;
+  }
+  $("tblScen").innerHTML=sh;
+
+  // year table
+  let th=`<tr><th>${T.thYear}</th><th>${T.thContrib}</th><th>${T.thFE}</th><th>${T.thIdx}</th><th>${T.thBond}</th><th>${T.thTotal}</th><th>${T.thGain}</th><th>${T.thRealHoy}</th></tr>`;
+  let rows=base.map(r=>`<tr class="${r.y===last.y?"hl":""}"><td>${r.y}</td><td>${fmtM(r.contributed,p.cur)}</td><td>${fmtM(r.fe,p.cur)}</td><td>${fmtM(r.idx,p.cur)}</td><td>${fmtM(r.bnd,p.cur)}</td><td>${fmtM(r.total,p.cur)}</td><td>${fmtM(r.total-r.contributed,p.cur)}</td><td>${fmtM(r.real,p.cur)}</td></tr>`).join("");
+  $("tblYear").innerHTML=th+rows;
+}
+
+// ---------- idioma ----------
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.title=S().title;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const v=S()[el.getAttribute("data-i18n")];
+    if(typeof v==="string")el.innerHTML=v;
+  });
+  $("glossDl").innerHTML=S().gloss.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
+  $("disclaimerBox").innerHTML=S().disclaimer;
+  $("metBody").innerHTML=S().metBody;
+  $("limBody").innerHTML=S().limBody;
+  $("langEs").classList.toggle("on",LANG==="es");
+  $("langEn").classList.toggle("on",LANG==="en");
+}
+function setLang(l){
+  LANG=l;
+  setCookie(CKL,l,CK_DAYS);try{localStorage.setItem(CKL,l);}catch(e){}
+  applyLang();render();
+}
+function savedLang(){
+  try{const c=getCookie(CKL);if(c==="es"||c==="en")return c;
+      const s=localStorage.getItem(CKL);if(s==="es"||s==="en")return s;}catch(e){}
+  return null;
+}
+
+// ---------- persistencia: cookie (con respaldo en localStorage para file://) ----
+function setCookie(name,val,days){try{const d=new Date();d.setTime(d.getTime()+days*864e5);
+  document.cookie=`${name}=${encodeURIComponent(val)};expires=${d.toUTCString()};path=/;SameSite=Lax`;}catch(e){}}
+function getCookie(name){try{const m=document.cookie.match(new RegExp("(?:^|; ?)"+name+"=([^;]*)"));
+  return m?decodeURIComponent(m[1]):null;}catch(e){return null;}}
+function saveValues(){const o={};IDS.forEach(id=>o[id]=$(id).value);const s=JSON.stringify(o);
+  setCookie(CK,s,CK_DAYS);try{localStorage.setItem(CK,s);}catch(e){}}
+function restoreValues(){const raw=getCookie(CK)||(()=>{try{return localStorage.getItem(CK);}catch(e){return null;}})();
+  if(!raw)return false;
+  try{const o=JSON.parse(raw);IDS.forEach(id=>{const el=$(id);if(el&&o[id]!==undefined&&o[id]!==null)el.value=o[id];});return true;}catch(e){return false;}}
+function clearSaved(){setCookie(CK,"",-1);try{localStorage.removeItem(CK);}catch(e){}}
+
+function setDefaults(){for(const k in DEF){const el=$(k);if(el)el.value=DEF[k];}}
+$("go").addEventListener("click",()=>{saveValues();render();});
+$("reset").addEventListener("click",()=>{clearSaved();setDefaults();render();});
+$("langEs").addEventListener("click",()=>{if(LANG!=="es")setLang("es");});
+$("langEn").addEventListener("click",()=>{if(LANG!=="en")setLang("en");});
+IDS.forEach(id=>{
+  $(id).addEventListener("change",()=>{saveValues();render();});
+});
+LANG=savedLang()||detectLang();  // preferencia guardada > idioma del navegador > es
+restoreValues();
+applyLang();
+render();
+console.log(`Modelo ${MODEL} v${VERSION} · idioma: ${LANG}`);
+</script>
+</body>
+</html>
