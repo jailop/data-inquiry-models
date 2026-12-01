@@ -1,10 +1,10 @@
 # Data Inquiry Models
 ## Project Specification
 
-**Version:** 1.0  
-**Date:** November 30, 2026  
+**Version:** 1.1  
+**Date:** December 1, 2026  
 **Project:** Data Inquiry  
-**Status:** Proposed
+**Status:** Active — two models published (Cascada, Breather), two in development (Resilience, Liquidity)
 
 ---
 
@@ -24,7 +24,7 @@ The project combines:
 - Interactive data exploration.
 - Transparent methodological documentation.
 
-Each model should be an independent analytical product, with its own documentation, computational implementation, and user interface.
+Each model should be an independent analytical product, with its own documentation, computational implementation, user interface, user guide, and verification chain.
 
 ### 1.2. Core principle
 
@@ -51,7 +51,7 @@ This separation should allow the same model to be used through different interfa
 
 ## 2. Conceptual architecture
 
-Each model consists of three independent but connected components.
+Each model consists of independent but connected components: a methodological document, a computational implementation, a user interface, and a user guide, together with a verification chain covering all three.
 
 ### 2.1. Model documentation
 
@@ -78,8 +78,6 @@ It is responsible for:
 - Validating parameters.
 - Performing calculations and simulations.
 - Producing structured outputs.
-- Managing reproducibility.
-- Handling computational errors.
 
 It must not contain user-interface logic or presentation-specific calculations.
 
@@ -90,13 +88,34 @@ Provides the means through which users interact with the computational model.
 It is responsible for:
 
 - Presenting inputs and configuration options.
-- Explaining parameters.
-- Executing model calculations.
+- Executing model calculations by calling the engine.
 - Presenting results and visualizations.
 - Allowing scenario comparisons.
 - Communicating uncertainty and limitations.
 
 The interface must not independently implement or duplicate the model's mathematical logic.
+
+### 2.4. User guide
+
+Every published model must have a user guide: a plain-language document written for readers, not for maintainers. It walks through the interface — what each input asks for and why, how to read every chart, table, and indicator — and includes at least one worked example and suggested explorations.
+
+The guide must be consistent with the shipped interface (field names, defaults, and behavior as actually presented) and with the methodology document. Its numbers are subject to the numerical-claims policy in Section 4.5.
+
+Repository-facing prose (project and model READMEs, guides) is written for public reading. Internal engineering notes are kept separate from these documents.
+
+### 2.5. Model bundle
+
+Each model is developed and delivered as a self-contained directory ("model bundle") — documentation, code, tests, verification, interface sources, and guide together. The bundle is independent: no model relies on another model's internals or interface.
+
+A bundle contains, at minimum:
+
+- The methodology document, its bibliography, and its build script.
+- The engine, its input/output contract, and its validator.
+- Automated tests.
+- The verification harnesses described in Section 4.5.
+- The interface source and the script that bundles the engine into a deployable page.
+- The user guide.
+- A **master runner**: one command that re-executes the entire verification chain. The bundle is considered in good standing only when the master runner is green.
 
 ---
 
@@ -116,6 +135,7 @@ This document should be readable without accessing the interactive application o
 - Author or responsible organization.
 - Model category.
 - Development status.
+- Reference implementation (where the model runs publicly).
 
 **B. Problem definition**
 
@@ -201,6 +221,10 @@ The documentation should distinguish empirical inputs from illustrative assumpti
 - Data sources.
 - Other relevant technical references.
 
+**K. Version history**
+
+A change-log table inside the document: version, date, and the substantive changes to the model's framework, mathematics, outputs, or wording. This satisfies the release change-log requirement of Section 6.3 in the place readers will find it.
+
 ### 3.2. Documentation requirements
 
 The methodological document must:
@@ -209,11 +233,18 @@ The methodological document must:
 2. Explain the model without requiring access to source code.
 3. Include enough detail to reproduce its principal calculations.
 4. Identify the version to which it applies.
-5. Distinguish facts, assumptions, and modeling choices.
+5. Distinguish facts, assumptions, and modeling choices — applied **in the text**, at each affected figure, not only as a general statement.
 6. Document changes between versions.
 7. Avoid presenting illustrative outputs as empirical forecasts.
 
 Documentation should be published in a durable format, preferably Markdown, with an HTML version available on the Data Inquiry website.
+
+### 3.3. References and rendering (established practice)
+
+- References are held in a BibTeX file beside the document; **every entry is verified against Crossref by DOI** before publication, with the verification date recorded.
+- The document is rendered to HTML (MathJax for mathematics, citeproc for references) and to print-quality PDF (pandoc + XeLaTeX) by a build script inside the bundle.
+- A single self-contained HTML variant (styles inlined, site chrome, math via CDN) is produced for publication on the website.
+- Citation style: Chicago author-date.
 
 ---
 
@@ -238,6 +269,8 @@ The computational engine must:
 
 Each model must define a formal interface between its computational engine and its user interface.
 
+The contract is a machine-readable document (preferably JSON) and is the **single source of truth** for defaults, ranges, units, and validation rules: the validator reads the contract rather than duplicating constants, and the documentation's parameter tables derive from it.
+
 The interface should specify:
 
 **Inputs**
@@ -248,6 +281,7 @@ The interface should specify:
 - Unit.
 - Validation rules.
 - Whether the parameter is required or optional.
+- Clamping or adjustment rules, when the engine accepts out-of-range values by bounding them.
 
 **Outputs**
 - Output identifier.
@@ -265,7 +299,11 @@ The interface should specify:
 - Error information.
 - Relevant computational settings.
 
-The contract should use a structured, documented format, preferably JSON.
+Operational conventions established with the first two engines:
+
+- The engine runs headless: JSON on standard input, JSON on standard output.
+- Invalid input is **rejected with structured messages and a non-zero exit code**, not silently corrected.
+- Structural invariants belong in the contract (for example, allocation identities that must hold every period).
 
 ### 4.3. Separation of concerns
 
@@ -280,6 +318,8 @@ The computational engine must not:
 
 The same computational engine should be reusable by different applications.
 
+Separation is enforced, not assumed: a **no-DOM gate** imports the engine and executes a reference calculation with browser globals (`document`, `window`, `navigator`, `localStorage`) deliberately absent, as part of the standard check run.
+
 ### 4.4. Reproducibility
 
 Where applicable, the implementation must support:
@@ -289,6 +329,30 @@ Where applicable, the implementation must support:
 - Explicit simulation settings.
 - Version identification.
 - Repeatable outputs under identical inputs and execution conditions.
+
+Established practice:
+
+- The production seed is a declared constant, recorded in the contract and the documentation.
+- Sampling uncertainty on simulation statistics (quantiles, band edges) is disclosed in the documentation with its magnitude.
+- Where the pseudo-random generator is reproducible outside the host language, the out-of-band cross-check re-runs the exact seeded statistics (see Section 4.5) rather than only agreeing in distribution.
+
+### 4.5. Verification chain
+
+Every model must ship the following verification components, all re-runnable by the bundle's master runner in one command:
+
+1. **Test suite** — the categories of Section 6.2.
+2. **Claims harness** — an assertion program that **recomputes from the engine every number quoted in the methodology document, the user guide, and the model README**, in addition to checking that the engine reproduces the published outputs. Documentation figures are claims until the harness recomputes them.
+3. **Edge-case suite** — boundary behavior (zero and extreme inputs, clamping, degenerate configurations) asserted separately from core correctness.
+4. **No-DOM gate** — Section 4.3.
+5. **Out-of-band cross-check** — an independent re-implementation of the principal calculations in a different stack (for example Python/NumPy), agreeing within stated tolerances; exact where the generator is reproducible.
+6. **Interface consistency test** — the deployed page's headline outputs must match the engine's own outputs exactly (Section 5.4).
+
+Numerical-claims policy:
+
+- Figures marked *verified* were recomputed by the harness; figures marked *assumed* or *choice* are not empirical claims about the world.
+- When a quoted figure is found wrong, it is corrected in all documents and the correction is recorded (documentation section I and the version history).
+- A previously verified figure is not re-flagged or re-litigated without re-running the harness.
+- Verification status is dated: documentation records when each claim set last passed.
 
 ---
 
@@ -368,6 +432,14 @@ It should not imply that simulated outcomes are predictions or guarantees.
 - Link to full documentation.
 - Relevant references.
 
+**H. Educational disclaimer**
+
+Every model page carries, near the results, an explicit statement that the tool is educational material and not personalized financial advice; that figures are nominal and pre-tax where applicable; that no outcome is assured and markets may decline. The most decision-relevant risk the model addresses should be named plainly.
+
+**I. Glossary**
+
+Technical terms used in the interface (returns, volatility, drawdown, nominal versus real, fees, rebalancing, …) are defined in plain language on the page, for the intended audience.
+
 ### 5.3. Interface independence
 
 The interface must not become the authoritative source of the model's methodology.
@@ -381,6 +453,13 @@ For example:
 - Explanations of what the outputs mean belong in the documentation, with accessible summaries in the interface.
 
 The interface may simplify explanations, but it must not change the meaning of the model.
+
+### 5.4. Interface implementation pattern (established practice)
+
+- The page is a **single self-contained deployable**: the engine is bundled and inlined into one HTML file by a build script in the bundle. No financial mathematics is written inside interface code.
+- A **headless UI test** loads the built page in a simulated DOM and asserts its displayed indicators equal the engine CLI's outputs for the same inputs.
+- Pages are **bilingual (English and Spanish)** with complete parity: both language paths run the same engine.
+- Legacy pages that embed inline maths are migration debt: they must be rewired to the shared engine, and the rewiring is verified with the same equality test.
 
 ---
 
@@ -411,11 +490,18 @@ Minimum testing categories:
 
 Stochastic models should additionally test statistical behavior over multiple runs, rather than relying only on individual simulated outputs.
 
+Technology guidance, revised after the first two releases:
+
+- Prefer **zero-runtime-dependency** engines: standard library only, distributed as ES modules, usable in browser and command line without a package install step.
+- Use the runtime's **built-in test runner** (Node's `node:test`) rather than external frameworks; TypeScript is used through native type stripping with a strict, DOM-free configuration as a type gate.
+- Rationale: the toolchain must build and verify offline, in a plain CI shell, with no dependency-resolution surface. An earlier recommendation of an external test/build stack (Vitest-based) is superseded by this practice; each bundle records the decision where its evaluation notes live.
+- Documentation builds are the only place where heavier tooling is acceptable (pandoc, XeLaTeX), invoked from bundle scripts.
+
 ### 6.3. Versioning
 
-Model documentation, computational implementation, and user interface should have separately identifiable versions.
+Model documentation, computational implementation, user interface, and user guide should have separately identifiable versions.
 
-A model release should identify the compatible versions of all three components.
+A model release should identify the compatible versions of all four components.
 
 Changes should be classified as:
 
@@ -423,7 +509,7 @@ Changes should be classified as:
 - **Minor:** New capabilities or parameters that preserve the existing analytical framework.
 - **Patch:** Corrections that do not materially change the model's intended behavior.
 
-Every release must include a change log.
+Every release must include a change log, maintained as the version-history table in the methodology document (Section 3.1.K).
 
 ### 6.4. Transparency
 
@@ -442,38 +528,46 @@ Source code may be published when appropriate, but publication of source code do
 
 ## 7. Publication standards
 
-Each published model should have a dedicated page on the Data Inquiry website.
+Each published model has a dedicated page on the Data Inquiry website under `/calcs/<model>.html`, a card on the Models index summarizing method and limitations, links to its methodology documentation and user guide, and the educational disclaimer.
 
 The publication should provide access to:
 
 1. The interactive model.
 2. The methodological documentation.
-3. The model's version history.
-4. Relevant references and data sources.
-5. Source code or technical materials, when published.
+3. The user guide.
+4. The model's version history.
+5. Relevant references and data sources.
+6. Source code or technical materials, when published.
 
 The model page should distinguish between the interactive application and its methodological documentation.
 
 A model should not be considered complete merely because its interface is operational.
 
-Publication requires both a functioning computational implementation and sufficient documentation to understand and evaluate the analytical instrument.
+Publication requires all of the following:
+
+1. A functioning computational implementation with sufficient documentation to understand and evaluate the analytical instrument.
+2. The full verification chain of Section 4.5 passing, recorded with its date.
+3. The user guide consistent with the shipped interface.
+4. Site deployment performed by the operator (git and upload remain operator-owned actions).
 
 ---
 
-## 8. Initial model portfolio
+## 8. Model portfolio
 
-The initial portfolio should be developed around a limited number of related but independent models.
+The portfolio is developed around a limited number of related but independent models.
 
-| Model | Analytical problem |
-|---|---|
-| Cascada | Household savings, emergency funds, and investment accumulation |
-| Credit | Household debt sustainability, borrowing costs, and repayment strategies |
-| Resilience | Household financial vulnerability under income shocks and unexpected expenses |
-| Liquidity | Small-business cash flow, payment delays, and working-capital requirements |
+| Model | Analytical problem | Status (re-verified December 1, 2026) |
+|---|---|---|
+| **Cascada** | Household savings, emergency funds, and investment accumulation | **Published** (v1.1.0) at datainquiry.dev/calcs/cascada.html, bilingual. Verification chain green: engine tests, 39-assertion claims harness, 21 edge-case assertions, no-DOM gate, NumPy cross-check reproducing the seeded median exactly. Outstanding: rewire the live page from its embedded inline maths to the shared engine (verified with the interface consistency test). |
+| **Breather** (working title "Credit") | Household debt repayment, liquidity, and borrowing costs | **Published** (v1.0) at datainquiry.dev/calcs/breather.html, bilingual. 27/27 engine tests pass; page bundles the engine; headless UI test confirms page KPIs equal engine output; methodology document and user guide complete. |
+| **Resilience** | Household financial vulnerability under income shocks and unexpected expenses | In development. |
+| **Liquidity** | Small-business cash flow, payment delays, and working-capital requirements | In development. |
 
-These are proposed model directions, not predetermined implementation requirements.
+Portfolio lessons recorded from the first two releases:
 
-Each model must have its own research question, conceptual framework, mathematical specification, and validation process.
+- The two-phase methodology-document → engine-extraction → verification → interface-reorder works; the remaining systemic risk is **UI pages that predate engine extraction still carrying inline maths**, which must be rewired and equality-tested.
+- Names matter: the public model name (Breather) differs from the working title (Credit); the specification documents that map once, in the portfolio table.
+- Documentation corrections found during review (wrong quoted figures) were fixed in documents and page copy and are now caught mechanically by the claims harness.
 
 ---
 
@@ -505,6 +599,9 @@ Each model should follow a common development process.
 **Stage 4 — Validation**
 
 - Verify calculations.
+- Build the claims harness and edge-case suite.
+- Run the out-of-band independent cross-check.
+- Pass the no-DOM gate.
 - Evaluate sensitivity to assumptions.
 - Test boundary conditions.
 - Assess numerical behavior.
@@ -515,20 +612,25 @@ Each model should follow a common development process.
 - Define the user experience.
 - Implement parameter configuration.
 - Develop result visualizations.
-- Integrate methodological explanations.
+- Bundle the engine into the deployable page (no duplicated maths).
+- Integrate methodological explanations, disclaimer, and glossary.
+- Run the headless interface consistency test.
 - Test usability and consistency with the model.
 
 **Stage 6 — Publication**
 
 - Publish the interface.
 - Publish methodological documentation.
+- Publish the user guide.
 - Identify the released versions.
 - Publish references and relevant technical materials.
+- Record the verification date.
 
 **Stage 7 — Maintenance**
 
 - Correct implementation errors.
 - Update documentation.
+- Re-run the master verification chain after any change to engine, documents, or interface.
 - Evaluate proposed methodological improvements.
 - Maintain version history.
 - Review user feedback.
@@ -550,6 +652,8 @@ A visually polished interface must not compensate for methodological weaknesses.
 
 Similarly, a technically sophisticated model is not necessarily useful if users cannot understand its purpose or interpret its results.
 
+Verification status is not a fifth dimension but a precondition: a model whose chain (Section 4.5) is not green is not published, whatever its scores.
+
 ---
 
 ## 11. Project philosophy
@@ -563,3 +667,14 @@ The project should prioritize analytical usefulness over feature quantity, metho
 **The model defines the analytical instrument. The computational engine implements it. The interface makes it accessible.**
 
 These are separate responsibilities and should remain separate throughout the development and maintenance of the project.
+
+And: **every quoted number is a claim until it is recomputed.** The claims harness exists so that transparency is a mechanism, not a tone of voice.
+
+---
+
+## 12. Revision history
+
+| Version | Date | Changes |
+|---|---|---|
+| 1.0 | 2026-11-30 | Initial project specification. |
+| 1.1 | 2026-12-01 | Revised after the Cascada and Breather releases. Adds: user guide as a required component (2.4); model-bundle layout and master verification runner (2.5); in-text fact/assumption/choice marking and Crossref-DOI reference verification (3.1, 3.3); contract-as-single-source-of-truth, headless CLI, reject-don't-correct input handling (4.2); no-DOM gate (4.3); seed and sampling-uncertainty disclosure (4.4); the six-part verification chain and numerical-claims policy (4.5); interface disclaimer and glossary (5.2); engine-bundling and interface consistency testing, bilingual parity, inline-maths migration rule (5.4); zero-dependency stack guidance superseding the Vitest recommendation (6.2); four-component versioning with in-document change log (6.3); publication preconditions (7); portfolio renamed "Credit" → Breather with re-verified statuses and recorded lessons (8); validation-stage and maintenance updates (9). Status re-verified by fresh runs on 2026-12-01: cascada `./check.sh` all green; breather 27/27 tests; both public pages responding. |
