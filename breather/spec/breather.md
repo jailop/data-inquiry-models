@@ -273,7 +273,7 @@ $$ M_t = \sum_{i \in \text{live}} m_{i,t}, \qquad
    C_t = F_t - M_t. \tag{D.4} $$
 
 The model keeps three quantities distinct — contractual minimum, voluntary
-additional, and total payment — and supports three *minimum rules* that are never
+additional, and total payment — and supports four *minimum rules* that are never
 silently combined:
 
 | Rule | Definition | Notes |
@@ -281,6 +281,43 @@ silently combined:
 | `fixed` | $m_{i,t} = m_i$ | constant amount |
 | `percent` | $m_{i,t} = \max(\mu_i B_{i,t-1},\, \underline{m})$ | percentage of balance with optional floor |
 | `schedule` | $m_{i,t}$ = user-specified series | full control |
+| `level` | $m_{i,t} = P_i^{\text{lev}}$ (see D.3a) | fully amortizing over the debt's own term $n_i$ |
+
+#### D.3a. Contractual term (maturity)
+
+The term is a **per-debt** attribute $n_i$ (in months); the model does **not**
+assume a common term across debts. It serves two distinct purposes, which must
+not be conflated:
+
+1. **Payment sizing.** Only the `level` rule derives its contractual payment
+   from the term — the annuity that amortizes $B_{i,0}$ to zero over $n_i$ months
+   at the periodic rate:
+
+   $$ P_i^{\text{lev}} = \frac{B_{i,0}\, r_{i,m}}{1 - (1 + r_{i,m})^{-n_i}}
+      \qquad (r_{i,m}>0), \qquad P_i^{\text{lev}} = \frac{B_{i,0}}{n_i} \;\; (r_{i,m}=0). \tag{D.5a} $$
+
+   For `fixed`/`percent`/`schedule` the payment does **not** depend on $n_i$; the
+   term only sets a maturity date. Revolving-style debt (cards) may legitimately
+   have **no** term ($n_i$ undefined), in which case it runs to the horizon or to
+   payoff.
+
+2. **Maturity / balloon.** When $n_i$ is defined, any balance still outstanding
+   at $t = n_i$ becomes contractually due that period:
+
+   $$ t = n_i:\quad m_{i,n_i} = B'_{i,n_i}. \tag{D.5b} $$
+
+   The residual $B_{i,n_i}$ after payment is recorded as a **balloon due** in
+   `perDebtMaturity` and surfaced as a warning. The model does **not** assume the
+   household refinances or borrows to meet it — consistent with the rule that new
+   credit is never silently created (D.5b honesty mirrors @salisbury2019,
+   @allen2024). If the household cannot cover the balloon, it appears as a
+   payment shortfall.
+
+This distinction is exactly the credit-card-versus-installment-loan contrast in
+the consumer-credit literature: a card has a minimum rule and no fixed maturity,
+an amortizing loan has a term that sizes the payment and, absent extra payments,
+defines payoff [@chatterjee2007]. Reporting both structures under one model is
+the point.
 
 If $C_t < 0$ (resources cannot cover the contractual minimums), the model
 records a **payment shortfall** $S_t = -C_t > 0$. It **does not** reduce
@@ -292,25 +329,25 @@ minimums mask true repayment burden [@salisbury2019; @allen2024].
 
 Let the resources available for discretionary allocation be
 
-$$ X_t = \max(C_t, 0), \qquad X_t = A_t + Q_t,\quad A_t \ge 0,\; Q_t \ge 0. \tag{D.5} $$
+$$ X_t = \max(C_t, 0), \qquad X_t = A_t + Q_t,\quad A_t \ge 0,\; Q_t \ge 0. \tag{D.6} $$
 
 $A_t$ is deposited to the reserve; $Q_t$ is extra debt repayment, split into
 $q_{i,t}$ across debts so that $\sum_i q_{i,t} = Q_t$ and $p_{i,t} = m_{i,t} +
 q_{i,t} \le B'_{i,t}$. No live debt receives an *interest-crediting* payment;
 once $B_{i,t}=0$ a debt leaves the live set and its minimum is no longer funded.
-Equation (D.5) is what guarantees a unit of cash is not both repaid and saved,
+Equation (D.6) is what guarantees a unit of cash is not both repaid and saved,
 directly satisfying the model's single-allocation requirement.
 
 ## D.5. Liquidity
 
 The reserve evolves as
 
-$$ L_t = L_{t-1} + A_t - W_t, \tag{D.6} $$
+$$ L_t = L_{t-1} + A_t - W_t, \tag{D.7} $$
 
 with $L_0$ given and target $L^\ast \ge 0$. The withdrawal term $W_t$ covers a
 cash-flow deficit net of the reserve when $C_t < 0$:
 
-$$ W_t = \min\!\big(L_{t-1} + A_t,\; \max(M_t - F_t,\, 0)\big), \tag{D.7} $$
+$$ W_t = \min\!\big(L_{t-1} + A_t,\; \max(M_t - F_t,\, 0)\big), \tag{D.8} $$
 
 so the reserve is drawn **only to the extent it exists**; any residual deficit
 after the reserve is exhausted is recorded as an *unfunded shortfall*
@@ -480,7 +517,7 @@ user-provided input, **[X]** external parameter, **[I]** illustrative assumption
   instead — which is exactly the trade-off under study, so treating return as zero
   keeps the comparison conservative and transparent. A reserve yield parameter
   is a candidate future extension.
-- **[S]** Deficit coverage draws on the **opening** reserve (D.6–D.7).
+- **[S]** Deficit coverage draws on the **opening** reserve (D.7–D.8).
 
 ## F.5. Scope of products
 
@@ -509,6 +546,7 @@ The engine returns structured (JSON) outputs in three layers.
 | Debt-free date | month | first $t$ with all live debts $B_{i,t}=0$, else `null` |
 | Remaining balance by debt | currency | final $B_{i,T}$ |
 | Individual payoff dates | month | per-debt $t$ where $B_{i,t}=0$ |
+| Balloon due at maturity | currency/month | per-debt residual $B_{i,n_i}$ due at term $n_i$, `null` when no term or cleared |
 
 A `null` debt-free date is meaningful: repayment was not achieved within $T$, and
 the model reports balances instead of extrapolating.

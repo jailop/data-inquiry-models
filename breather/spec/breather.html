@@ -703,7 +703,7 @@ the accounting identity in Section I).</p>
 \qquad
    C_t = F_t - M_t. \tag{D.4} \]</span></p>
 <p>The model keeps three quantities distinct — contractual minimum,
-voluntary additional, and total payment — and supports three <em>minimum
+voluntary additional, and total payment — and supports four <em>minimum
 rules</em> that are never silently combined:</p>
 <table>
 <colgroup>
@@ -736,8 +736,64 @@ rules</em> that are never silently combined:</p>
 series</td>
 <td>full control</td>
 </tr>
+<tr>
+<td><code>level</code></td>
+<td><span class="math inline">\(m_{i,t} = P_i^{\text{lev}}\)</span> (see
+D.3a)</td>
+<td>fully amortizing over the debt’s own term <span
+class="math inline">\(n_i\)</span></td>
+</tr>
 </tbody>
 </table>
+<h4 id="d.3a.-contractual-term-maturity">D.3a. Contractual term
+(maturity)</h4>
+<p>The term is a <strong>per-debt</strong> attribute <span
+class="math inline">\(n_i\)</span> (in months); the model does
+<strong>not</strong> assume a common term across debts. It serves two
+distinct purposes, which must not be conflated:</p>
+<ol type="1">
+<li><p><strong>Payment sizing.</strong> Only the <code>level</code> rule
+derives its contractual payment from the term — the annuity that
+amortizes <span class="math inline">\(B_{i,0}\)</span> to zero over
+<span class="math inline">\(n_i\)</span> months at the periodic
+rate:</p>
+<p><span class="math display">\[ P_i^{\text{lev}} = \frac{B_{i,0}\,
+r_{i,m}}{1 - (1 + r_{i,m})^{-n_i}}
+   \qquad (r_{i,m}&gt;0), \qquad P_i^{\text{lev}} = \frac{B_{i,0}}{n_i}
+\;\; (r_{i,m}=0). \tag{D.5a} \]</span></p>
+<p>For <code>fixed</code>/<code>percent</code>/<code>schedule</code> the
+payment does <strong>not</strong> depend on <span
+class="math inline">\(n_i\)</span>; the term only sets a maturity date.
+Revolving-style debt (cards) may legitimately have <strong>no</strong>
+term (<span class="math inline">\(n_i\)</span> undefined), in which case
+it runs to the horizon or to payoff.</p></li>
+<li><p><strong>Maturity / balloon.</strong> When <span
+class="math inline">\(n_i\)</span> is defined, any balance still
+outstanding at <span class="math inline">\(t = n_i\)</span> becomes
+contractually due that period:</p>
+<p><span class="math display">\[ t = n_i:\quad m_{i,n_i} =
+B&#39;_{i,n_i}. \tag{D.5b} \]</span></p>
+<p>The residual <span class="math inline">\(B_{i,n_i}\)</span> after
+payment is recorded as a <strong>balloon due</strong> in
+<code>perDebtMaturity</code> and surfaced as a warning. The model does
+<strong>not</strong> assume the household refinances or borrows to meet
+it — consistent with the rule that new credit is never silently created
+(D.5b honesty mirrors <span class="citation"
+data-cites="salisbury2019">Salisbury and Zhao (<a
+href="#ref-salisbury2019" role="doc-biblioref">2019</a>)</span>, <span
+class="citation" data-cites="allen2024">Allen et al. (<a
+href="#ref-allen2024" role="doc-biblioref">2024</a>)</span>). If the
+household cannot cover the balloon, it appears as a payment
+shortfall.</p></li>
+</ol>
+<p>This distinction is exactly the credit-card-versus-installment-loan
+contrast in the consumer-credit literature: a card has a minimum rule
+and no fixed maturity, an amortizing loan has a term that sizes the
+payment and, absent extra payments, defines payoff <span
+class="citation" data-cites="chatterjee2007">(<a
+href="#ref-chatterjee2007" role="doc-biblioref">Chatterjee et al.
+2007</a>)</span>. Reporting both structures under one model is the
+point.</p>
 <p>If <span class="math inline">\(C_t &lt; 0\)</span> (resources cannot
 cover the contractual minimums), the model records a <strong>payment
 shortfall</strong> <span class="math inline">\(S_t = -C_t &gt;
@@ -753,7 +809,7 @@ href="#ref-allen2024" role="doc-biblioref">Allen et al.
 additional resources</h2>
 <p>Let the resources available for discretionary allocation be</p>
 <p><span class="math display">\[ X_t = \max(C_t, 0), \qquad X_t = A_t +
-Q_t,\quad A_t \ge 0,\; Q_t \ge 0. \tag{D.5} \]</span></p>
+Q_t,\quad A_t \ge 0,\; Q_t \ge 0. \tag{D.6} \]</span></p>
 <p><span class="math inline">\(A_t\)</span> is deposited to the reserve;
 <span class="math inline">\(Q_t\)</span> is extra debt repayment, split
 into <span class="math inline">\(q_{i,t}\)</span> across debts so that
@@ -762,19 +818,19 @@ class="math inline">\(p_{i,t} = m_{i,t} +
 q_{i,t} \le B&#39;_{i,t}\)</span>. No live debt receives an
 <em>interest-crediting</em> payment; once <span
 class="math inline">\(B_{i,t}=0\)</span> a debt leaves the live set and
-its minimum is no longer funded. Equation (D.5) is what guarantees a
+its minimum is no longer funded. Equation (D.6) is what guarantees a
 unit of cash is not both repaid and saved, directly satisfying the
 model’s single-allocation requirement.</p>
 <h2 id="d.5.-liquidity">D.5. Liquidity</h2>
 <p>The reserve evolves as</p>
-<p><span class="math display">\[ L_t = L_{t-1} + A_t - W_t, \tag{D.6}
+<p><span class="math display">\[ L_t = L_{t-1} + A_t - W_t, \tag{D.7}
 \]</span></p>
 <p>with <span class="math inline">\(L_0\)</span> given and target <span
 class="math inline">\(L^\ast \ge 0\)</span>. The withdrawal term <span
 class="math inline">\(W_t\)</span> covers a cash-flow deficit net of the
 reserve when <span class="math inline">\(C_t &lt; 0\)</span>:</p>
 <p><span class="math display">\[ W_t = \min\!\big(L_{t-1} + A_t,\;
-\max(M_t - F_t,\, 0)\big), \tag{D.7} \]</span></p>
+\max(M_t - F_t,\, 0)\big), \tag{D.8} \]</span></p>
 <p>so the reserve is drawn <strong>only to the extent it
 exists</strong>; any residual deficit after the reserve is exhausted is
 recorded as an <em>unfunded shortfall</em> <span
@@ -1005,7 +1061,7 @@ which is exactly the trade-off under study, so treating return as zero
 keeps the comparison conservative and transparent. A reserve yield
 parameter is a candidate future extension.</li>
 <li><strong>[S]</strong> Deficit coverage draws on the
-<strong>opening</strong> reserve (D.6–D.7).</li>
+<strong>opening</strong> reserve (D.7–D.8).</li>
 </ul>
 <h2 id="f.5.-scope-of-products">F.5. Scope of products</h2>
 <ul>
@@ -1082,6 +1138,13 @@ cumulative borrowing cost</td>
 <td>month</td>
 <td>per-debt <span class="math inline">\(t\)</span> where <span
 class="math inline">\(B_{i,t}=0\)</span></td>
+</tr>
+<tr>
+<td>Balloon due at maturity</td>
+<td>currency/month</td>
+<td>per-debt residual <span class="math inline">\(B_{i,n_i}\)</span> due
+at term <span class="math inline">\(n_i\)</span>, <code>null</code> when
+no term or cleared</td>
 </tr>
 </tbody>
 </table>

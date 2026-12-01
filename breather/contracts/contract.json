@@ -2,72 +2,266 @@
   "model": "breather",
   "version": "1.0.0",
   "description": "Breather v1.0 input/output contract (Data Inquiry Models). Engine: engine/engine.ts (pure ESM/TS, zero dependencies, no DOM). The same schema drives validation and the future UI form generation.",
-  "execution": { "deterministic": true, "randomSeed": null, "arithmetic": "IEEE-754 double" },
+  "execution": {
+    "deterministic": true,
+    "randomSeed": null,
+    "arithmetic": "IEEE-754 double"
+  },
   "input": {
-    "horizon": { "type": "integer", "unit": "months", "min": 1, "max": 1200, "required": true },
-    "interestConvention": { "type": "enum", "values": ["nominal", "effective"], "default": "nominal", "description": "nominal: r/12. effective: (1+r)^(1/12)-1. Never mixed within a run." },
-    "income": { "type": "number", "unit": "currency/month", "min": 0, "required": true, "description": "Net monthly household income Y_t (before debt service)." },
-    "expenses": { "type": "number", "unit": "currency/month", "min": 0, "required": true, "description": "Monthly expenses E_t EXCLUDING debt payments (avoid double counting)." },
-    "initialLiquidity": { "type": "number", "unit": "currency", "min": 0, "required": true },
-    "targetLiquidity": { "type": "number", "unit": "currency", "min": 0, "default": 0 },
+    "horizon": {
+      "type": "integer",
+      "unit": "months",
+      "min": 1,
+      "max": 1200,
+      "required": true
+    },
+    "interestConvention": {
+      "type": "enum",
+      "values": [
+        "nominal",
+        "effective"
+      ],
+      "default": "nominal",
+      "description": "nominal: r/12. effective: (1+r)^(1/12)-1. Never mixed within a run."
+    },
+    "income": {
+      "type": "number",
+      "unit": "currency/month",
+      "min": 0,
+      "required": true,
+      "description": "Net monthly household income Y_t (before debt service)."
+    },
+    "expenses": {
+      "type": "number",
+      "unit": "currency/month",
+      "min": 0,
+      "required": true,
+      "description": "Monthly expenses E_t EXCLUDING debt payments (avoid double counting)."
+    },
+    "initialLiquidity": {
+      "type": "number",
+      "unit": "currency",
+      "min": 0,
+      "required": true
+    },
+    "targetLiquidity": {
+      "type": "number",
+      "unit": "currency",
+      "min": 0,
+      "default": 0
+    },
     "debts": {
-      "type": "array<Debt>", "minItems": 1, "required": true,
+      "type": "array<Debt>",
+      "minItems": 1,
+      "required": true,
       "Debt": {
-        "id": { "type": "string", "unique": true, "required": true },
-        "label": { "type": "string" },
-        "balance": { "type": "number", "unit": "currency", "min": 0, "required": true },
-        "annualRate": { "type": "number", "unit": "decimal", "min": 0, "max": 1, "required": true },
-        "minRule": { "type": "enum", "values": ["fixed", "percent", "schedule"], "required": true },
-        "minAmount": { "type": "number", "when": "minRule=fixed" },
-        "minPercent": { "type": "number", "min": 0, "max": 1, "when": "minRule=percent" },
-        "minFloor": { "type": "number", "optional": true, "when": "minRule=percent" },
-        "minSchedule": { "type": "array<number>", "when": "minRule=schedule", "description": "month t uses index t-1; last value repeats." },
-        "fee": { "type": "number", "unit": "currency/month", "min": 0, "default": 0 }
+        "id": {
+          "type": "string",
+          "unique": true,
+          "required": true
+        },
+        "label": {
+          "type": "string"
+        },
+        "balance": {
+          "type": "number",
+          "unit": "currency",
+          "min": 0,
+          "required": true
+        },
+        "annualRate": {
+          "type": "number",
+          "unit": "decimal",
+          "min": 0,
+          "max": 1,
+          "required": true
+        },
+        "minRule": {
+          "type": "enum",
+          "values": [
+            "fixed",
+            "percent",
+            "schedule",
+            "level"
+          ],
+          "required": true,
+          "description": "fixed: constant amount; percent: mu*B with optional floor; schedule: user series; level: annuity payment that amortizes balance over termMonths"
+        },
+        "minAmount": {
+          "type": "number",
+          "when": "minRule=fixed"
+        },
+        "minPercent": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "when": "minRule=percent"
+        },
+        "minFloor": {
+          "type": "number",
+          "optional": true,
+          "when": "minRule=percent"
+        },
+        "minSchedule": {
+          "type": "array<number>",
+          "when": "minRule=schedule",
+          "description": "month t uses index t-1; last value repeats."
+        },
+        "fee": {
+          "type": "number",
+          "unit": "currency/month",
+          "min": 0,
+          "default": 0
+        },
+        "termMonths": {
+          "type": "integer",
+          "min": 1,
+          "optional": true,
+          "description": "Contractual term n_i in months (per-debt; NOT assumed common). For level rule it sizes the annuity payment (required). For any rule it sets maturity: unpaid balance becomes due at t=n_i (balloon), reported in perDebtMaturity; refinancing/new borrowing never assumed. Omit for revolving debt (no fixed term)."
+        }
       }
     },
     "repayment": {
-      "strategy": { "type": "enum", "values": ["minimum", "avalanche", "snowball", "custom", "liquidity-first"], "required": true },
-      "customShare": { "type": "number", "min": 0, "max": 1, "default": 1, "when": "strategy=custom", "description": "kappa: fraction of X_t to extra repayment; 1-kappa to liquidity." },
-      "customWeights": { "type": "map<string,number>", "when": "strategy=custom (or liquidity-first secondary=custom)" },
-      "liquidityTarget": { "type": "number", "min": 0, "when": "strategy=liquidity-first", "default": "input.targetLiquidity" },
-      "secondary": { "type": "enum", "values": ["avalanche", "snowball", "custom"], "default": "avalanche", "when": "strategy=liquidity-first" }
-    },
-    "stress": {
-      "type": "array<StressEvent>", "default": [],
-      "StressEvent": {
-        "id": { "type": "string", "required": true },
-        "startPeriod": { "type": "integer", "min": 1, "required": true },
-        "incomeFactor": { "type": "number", "min": 0, "max": 1, "description": "phi multiplies Y_t within window." },
-        "duration": { "type": "integer", "min": 1, "default": "until horizon", "when": "incomeFactor set" },
-        "recurringExpense": { "type": "number", "min": 0, "description": "permanent +dE from startPeriod." },
-        "oneTimeExpense": { "type": "number", "min": 0 },
-        "oneTimeExpensePeriod": { "type": "integer", "default": "startPeriod" }
+      "strategy": {
+        "type": "enum",
+        "values": [
+          "minimum",
+          "avalanche",
+          "snowball",
+          "custom",
+          "liquidity-first"
+        ],
+        "required": true
+      },
+      "customShare": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "when": "strategy=custom",
+        "description": "kappa: fraction of X_t to extra repayment; 1-kappa to liquidity."
+      },
+      "customWeights": {
+        "type": "map<string,number>",
+        "when": "strategy=custom (or liquidity-first secondary=custom)"
+      },
+      "liquidityTarget": {
+        "type": "number",
+        "min": 0,
+        "when": "strategy=liquidity-first",
+        "default": "input.targetLiquidity"
+      },
+      "secondary": {
+        "type": "enum",
+        "values": [
+          "avalanche",
+          "snowball",
+          "custom"
+        ],
+        "default": "avalanche",
+        "when": "strategy=liquidity-first"
       }
     },
-    "meta": { "currency": { "type": "string", "default": "USD" }, "label": { "type": "string" }, "scenarioName": { "type": "string" } }
+    "stress": {
+      "type": "array<StressEvent>",
+      "default": [],
+      "StressEvent": {
+        "id": {
+          "type": "string",
+          "required": true
+        },
+        "startPeriod": {
+          "type": "integer",
+          "min": 1,
+          "required": true
+        },
+        "incomeFactor": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "description": "phi multiplies Y_t within window."
+        },
+        "duration": {
+          "type": "integer",
+          "min": 1,
+          "default": "until horizon",
+          "when": "incomeFactor set"
+        },
+        "recurringExpense": {
+          "type": "number",
+          "min": 0,
+          "description": "permanent +dE from startPeriod."
+        },
+        "oneTimeExpense": {
+          "type": "number",
+          "min": 0
+        },
+        "oneTimeExpensePeriod": {
+          "type": "integer",
+          "default": "startPeriod"
+        }
+      }
+    },
+    "meta": {
+      "currency": {
+        "type": "string",
+        "default": "USD"
+      },
+      "label": {
+        "type": "string"
+      },
+      "scenarioName": {
+        "type": "string"
+      }
+    }
   },
   "output": {
-    "meta": { "model": "breather", "version": "string", "currency": "string", "horizon": "integer", "strategy": "string", "interestConvention": "string", "deterministic": true },
-    "warnings": "array<string> — shortfalls, unfunded deficits, debts not cleared within horizon (no extrapolation)",
+    "meta": {
+      "model": "breather",
+      "version": "string",
+      "currency": "string",
+      "horizon": "integer",
+      "strategy": "string",
+      "interestConvention": "string",
+      "deterministic": true
+    },
+    "warnings": "array<string> \u2014 shortfalls, unfunded deficits, debts not cleared within horizon (no extrapolation)",
     "indicators": {
-      "debtInitial": "currency", "debtFinal": "currency",
-      "totalInterest": "currency", "totalPayments": "currency", "totalPrincipalRepaid": "currency",
+      "debtInitial": "currency",
+      "debtFinal": "currency",
+      "totalInterest": "currency",
+      "totalPayments": "currency",
+      "totalPrincipalRepaid": "currency",
       "avgInterestCostAnnual": "decimal (interest / avg outstanding principal, annualised)",
-      "debtFreePeriod": "integer|null — null when not achieved within horizon",
+      "debtFreePeriod": "integer|null \u2014 null when not achieved within horizon",
       "perDebtPayoff": "map<id, integer|null>",
-      "periodsWithShortfall": "integer", "periodsReserveDepleted": "integer",
-      "liquidityInitial": "currency", "liquidityFinal": "currency",
-      "liquidityAverage": "currency", "liquidityMinimum": "currency",
-      "targetLiquidity": "currency", "periodsToTarget": "integer|null (0 = met at start)",
-      "periodsBelowTarget": "integer"
+      "periodsWithShortfall": "integer",
+      "periodsReserveDepleted": "integer",
+      "liquidityInitial": "currency",
+      "liquidityFinal": "currency",
+      "liquidityAverage": "currency",
+      "liquidityMinimum": "currency",
+      "targetLiquidity": "currency",
+      "periodsToTarget": "integer|null (0 = met at start)",
+      "periodsBelowTarget": "integer",
+      "perDebtMaturity": "map<id, {period:int, balanceDue:currency}|null> \u2014 residual contractually due at term n_i (null if no term or cleared)"
     },
     "series": {
       "description": "Primary analytical artifact: full monthly history (spec credit.md block G.5).",
       "PeriodState": {
-        "t": "integer", "income": "currency", "expenses": "currency", "freeCashFlow": "currency",
-        "minimumRequired": "currency", "capacity": "currency", "shortfall": "currency", "unfundedDeficit": "currency",
-        "toLiquidity": "currency (A_t)", "toExtraRepayment": "currency (Q_t)", "withdrawal": "currency (W_t)",
-        "liquidityOpening": "currency (L_{t-1})", "liquidityClosing": "currency (L_t)",
+        "t": "integer",
+        "income": "currency",
+        "expenses": "currency",
+        "freeCashFlow": "currency",
+        "minimumRequired": "currency",
+        "capacity": "currency",
+        "shortfall": "currency",
+        "unfundedDeficit": "currency",
+        "toLiquidity": "currency (A_t)",
+        "toExtraRepayment": "currency (Q_t)",
+        "withdrawal": "currency (W_t)",
+        "liquidityOpening": "currency (L_{t-1})",
+        "liquidityClosing": "currency (L_t)",
         "interestAccrued": "currency",
         "debts": "array<DebtPeriodState: id, opening, interest, fee, payment, minimum, additional, closing, paidOffAt?>"
       }
@@ -80,5 +274,7 @@
     "p_{i,t} <= B_{i,t-1} + I_{i,t} + f_i (payments capped at payoff)",
     "identical inputs -> bit-identical outputs (no RNG, no clock)"
   ],
-  "errors": { "validation": "run() throws with per-field messages; CLI exits 2 with {ok:false,errors:[]}" }
+  "errors": {
+    "validation": "run() throws with per-field messages; CLI exits 2 with {ok:false,errors:[]}"
+  }
 }

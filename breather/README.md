@@ -1,59 +1,100 @@
-# Breather — Household Debt Repayment and Liquidity Model (Data Inquiry)
+# Breather
 
-(Model name: **Breather**; early working title "Credit" in `credit-model.txt`.)
+**A model of household debt: repayment strategies and the price of keeping
+liquidity.**
 
-Deterministic monthly simulation of the trade-off between repaying debt and
-preserving liquidity. Implements `credit-model.txt` v1.0 and the standalone
-methodology in `spec/`.
+Data Inquiry · model version 1.0 · December 2026
 
-## Layout
+Try it:
+[datainquiry.dev/calcs/breather.html](https://datainquiry.dev/calcs/breather.html)
+(bilingual, English and Spanish)
 
-- `spec/breather.md` — methodological documentation (blocks A–J, models.txt §3.1)
-- `spec/refs.bib` — 19 references, all verified via Crossref (2026-12-01)
-- `spec/build.sh` — renders `breather.html` + `breather.pdf` (pandoc --citeproc → xelatex)
-- `engine/` — TypeScript engine, zero dependencies, no DOM (spec §9.4)
-  - `engine.ts` — core integrator + validation
-  - `types.ts` — input/output contracts
-  - `cli.ts` — JSON stdin → JSON stdout (exit 2 on invalid input)
-  - `index.ts` — module entry
-- `contracts/contract.json` — I/O contract + invariants (spec §4.2/§9.3)
-- `tests/engine.test.ts` — 21 node:test cases: reference arithmetic, accounting
-  identities (every period), strategy semantics, boundaries, determinism
-  (`node --test tests/engine.test.ts` — pass the file, dir-glob is finicky)
-- `interface/breather.html` — bilingual EN/ES UI source (all math delegated to the
-  engine bundle; zero duplicated financial logic, spec §9.4)
-- `scripts/inline.py` — bundles + inlines the engine into one self-contained page
-- `Makefile` — **`make build` -> `dist/breather.html`** (the single deployable
-  page; copy it to the website's `source/calcs/` manually). Also `make docs`,
-  `make test`, `make all`, `make clean`.
-- `tests/uitest.mjs` — jsdom headless check: standalone page KPIs match the CLI
-  engine output exactly; usage `node tests/uitest.mjs [path.html]`
-- `tsconfig.json` — strict, lib-less (es2022, no DOM) type gate for the engine
+## The question
 
-## Run
+A household carrying debt makes the same decision every month: how to split a
+limited surplus between reducing what is owed and keeping cash in reserve.
 
-```sh
-node --test tests/engine.test.ts        # test suite (Node >= 22.6, TS strip)
-node --experimental-strip-types engine/cli.ts < scenario.json
-bash spec/build.sh                      # documentation -> HTML + PDF
-```
+The best-known rule — the *avalanche*, attacking the highest interest rate
+first — minimises total interest. Its popular rival, the *snowball*, clears the
+smallest balance first because an early win is motivating. Both treat liquidity
+as whatever happens to be left over, which is exactly backwards from how
+households experience money: a thin buffer is what turns a car repair or a
+month of reduced income into new, more expensive borrowing.
 
-## Verification record
+Breather compares these rules on the same household, and puts a number on the
+trade-off they both hide.
 
-- 21/21 tests pass (Node v24).
-- Out-of-band cross-check (Python re-implementation, spec block I.6):
-  60-month liquidity-first + stress scenario matches engine on total interest
-  (478.393426), final debt (0), final liquidity (79,111.61), shortfall and
-  unfunded-deficit period counts; allocation identity violations: none.
+## How the model works
 
-## Status
+A deterministic monthly simulation. Each period, income covers expenses, minimum
+payments are made on every debt, and the remaining capacity is divided between
+reserve deposits and extra repayment according to the chosen rule.
 
-Stages 2–7 complete: spec, engine, contract, tests, interface. The page is
-installed in the website repo at
-`/home/jailop/devel/datainquiry/website/source/calcs/credit.html` (+ card in
-`source/models.md`; both built into `target/`, verified). PUBLICATION PENDING:
-operator runs `make upload` in the website repo (operator owns all git/deploy).
+Five strategies run side by side from an identical starting position, so the only
+difference between the results is the allocation rule itself:
 
-Not built (deliberately out of v1.0 UI): stress-scenario form controls (engine
-+ contract support them; UI exposes strategies/comparison only), CHANGELOG.md,
-methodology page rendering on the site (spec doc lives here in spec/).
+- **Minimum only** — pay the minimums, bank the surplus. The reference path.
+- **Avalanche** — extra payment to the highest-rate debt. Interest-minimising
+  under the model's assumptions, and claimed as such only conditionally: the
+  optimality does not carry over to promotional rates, varying terms, or fees.
+- **Snowball** — extra payment to the smallest balance.
+- **Custom** — a user-set share to debt versus reserve, with user weights across
+  debts.
+- **Liquidity-first** — build the buffer to target, then attack debt. The
+  buffer-stock discipline made explicit.
+
+Alongside the comparison, the model reports the **price of liquidity**: how much
+additional interest and how many extra months a reserve target costs, measured
+against the buffer it buys. Deterministic **stress events** — an income
+interruption, a one-off unexpected expense — can be injected into any run to see
+how a shock propagates into balances and reserves, and whether a strategy becomes
+unsustainable because minimum payments can no longer be met.
+
+Each debt carries its own contractual term. Balances still outstanding at
+maturity are reported as balloon-due rather than quietly refinanced, and
+revolving debt can be entered without a fixed term.
+
+## What the outputs mean
+
+The primary result is the monthly series — balances, interest, payments, reserve —
+because the trajectory matters more than any single summary figure. Headline
+indicators include total interest paid, time to debt-free, months of liquidity
+held, the number of shortfall periods, and the gap between strategies.
+
+The model deliberately does not name one optimal strategy. Different rules are
+optimal for different objectives, and which objective a household should weight
+is not a computational question. Breather makes the consequences of each rule
+explicit so the trade-off can be judged rather than assumed.
+
+## What the model does not do
+
+Version 1.0 excludes credit scores, loan eligibility, mortgage affordability,
+product or refinancing recommendations, taxes, promotional-rate mechanics,
+variable rates, credit-limit dynamics, behavioural models of consumption, and
+random income or expenses. These are declared scope boundaries, listed as
+limitations in the methodology document.
+
+## Under the hood
+
+The methodology document in this folder is the authoritative reference, written
+to be read without access to the code: the economic problem, the conceptual
+framework, the mathematics, the allocation rules, the assumptions, the outputs
+and their interpretation, and the limitations. Every parameter is classified as
+a user input, an external parameter, a structural modelling choice, or an
+illustrative figure.
+
+The reference implementation is a strict, dependency-free TypeScript engine with
+an explicit JSON input/output contract, invalid input rejected rather than
+corrected, and no interface code in it. It is covered by a test suite checking
+closed-form amortisation, the accounting identities in every period, strategy
+semantics, boundary conditions, and bit-identical determinism across runs. Its
+headline multi-year scenario has been re-derived independently in Python with
+matching totals. The published page bundles this engine, so no financial logic is
+duplicated between model and interface — and a headless test confirms the page
+reports exactly what the engine computes.
+
+## Use and limitations
+
+Analytical and educational material. It is not personalised financial, legal, or
+credit advice, and its outputs are not predictions of any individual household's
+future.

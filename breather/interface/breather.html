@@ -55,6 +55,13 @@
   label{display:block;font-size:.83rem;color:var(--muted);margin:11px 0 3px}
   input,select{width:100%;padding:8px 10px;font-size:.95rem;font-family:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
   .row{display:flex;gap:10px}.row>div{flex:1}
+  #debtRows .debt, .debt-head{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.25fr 1fr 1fr 34px;gap:10px;align-items:end}
+  .debt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--surface)}
+  .debt-head{margin-top:0;padding:0 12px;font-size:.72rem;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+  .debt-head span{padding:2px 0}
+  .debt input,.debt select{background:var(--card)}
+  .debt label{margin:4px 0 2px}
+  @media(max-width:720px){#debtRows .debt,.debt-head{grid-template-columns:1fr 1fr 1fr;} .debt-head{display:none}}
   .hint{font-size:.82rem;color:var(--muted);margin-top:6px;line-height:1.55;font-family:var(--serif)}
   .btns{display:flex;gap:10px;margin-top:16px}
   .btns button{flex:1;padding:10px;font-size:.92rem;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--card);color:var(--ink)}
@@ -88,6 +95,13 @@
 </header>
 <main class="wrap">
   <div class="card" id="introCard"><p id="introTxt"></p></div>
+  <div class="card" id="debtCard">
+    <h2 id="tDebts"></h2>
+    <div class="debt-head"><span></span><span id="hdBal"></span><span id="hdRate"></span><span id="hdRule"></span><span id="hdPay"></span><span id="hdTerm"></span><span></span></div>
+    <div id="debtRows"></div>
+    <div class="btns"><button id="bAdd" onclick="addDebt()">+ debt</button></div>
+    <p class="hint" id="debtsHint"></p>
+  </div>
   <div class="grid">
     <div>
       <div class="card">
@@ -98,11 +112,6 @@
         <div><label id="lTarget"></label><input id="liqStar" type="number" min="0" step="100" value="1500"></div></div>
         <label id="lHor"></label><input id="horizon" type="number" min="1" max="1200" step="1" value="60">
         <p class="hint" id="hHouse"></p>
-      </div>
-      <div class="card">
-        <h2 id="tDebts"></h2>
-        <div id="debtRows"></div>
-        <div class="btns"><button id="bAdd" onclick="addDebt()">+ debt</button></div>
       </div>
       <div class="card">
         <h2 id="tStrat"></h2>
@@ -159,6 +168,9 @@ en:{
  hor:"Projection horizon (months)",
  houseHint:"Expenses here must NOT include debt payments — the model adds minimums separately to avoid double counting.",
  debts:"Debt portfolio", dId:"Name", dBal:"Balance", dRate:"Rate %/yr", dMin:"Min/mo",
+ rule:"Rule", rFixed:"Fixed min", rPct:"% of balance", rLevel:"Fully amortizing", rSch:"Schedule", dTerm:"Term (mo)", dPct:"Min %",
+ hdBal:"Balance",hdRate:"Rate %/yr",hdRule:"Min rule",hdPay:"Payment",hdTerm:"Term / maturity",
+ debtsHint:"Each debt sets its own minimum-payment rule. \"Fully amortizing\" pays the loan off exactly at its term; \"Fixed min\" / \"% of balance\" model revolving or minimum-only debt, where the term field is the contractual maturity (balloon due then) and blank means open-ended.",
  add:"+ add debt", rate:"Rate", fee:"Fee/mo",
  strat:"Repayment strategy", stratL:"Strategy",
  kappa:"Share of spare cash to extra repayment (custom)",
@@ -198,6 +210,9 @@ es:{
  hor:"Horizonte de proyección (meses)",
  houseHint:"Los gastos NO deben incluir pagos de deuda: el modelo añade los mínimos por separado para no contarlos dos veces.",
  debts:"Cartera de deudas", dId:"Nombre", dBal:"Saldo", dRate:"Tasa %/año", dMin:"Mín/mes",
+ rule:"Regla", rFixed:"Mínimo fijo", rPct:"% del saldo", rLevel:"Cuota completa", rSch:"Plan", dTerm:"Plazo (meses)", dPct:"Mín %",
+ hdBal:"Saldo",hdRate:"Tasa %/año",hdRule:"Regla de pago",hdPay:"Pago",hdTerm:"Plazo / vencimiento",
+ debtsHint:"Cada deuda define su propia regla de pago mínimo. \"Cuota completa\" liquida el préstamo justo en su plazo; \"Mínimo fijo\" / \"% del saldo\" modelan deuda revolving o de solo mínimo, donde el campo plazo es el vencimiento contractual (globo entonces) y vacío significa sin fecha fija.",
  add:"+ añadir deuda", rate:"Tasa", fee:"Comisión/mes",
  strat:"Estrategia de pago", stratL:"Estrategia",
  kappa:"Parte del excedente a pago extra (personalizada)",
@@ -231,9 +246,9 @@ es:{
 let debts = null;
 function uid(){ return "d" + Math.random().toString(36).slice(2,7); }
 function defaultDebts(){ return [
-  {id:"cc", label:"CC", balance:6000, annualRate:0.20, minRule:"fixed", minAmount:150, fee:0},
-  {id:"car", label:"Car", balance:9000, annualRate:0.07, minRule:"fixed", minAmount:280, fee:0},
-  {id:"med", label:"Medical", balance:1800, annualRate:0.12, minRule:"fixed", minAmount:100, fee:0},
+  {id:"cc", label:"CC", balance:6000, annualRate:0.20, minRule:"fixed", minAmount:150, fee:0, termMonths:null, minPercent:0.03},
+  {id:"car", label:"Car", balance:9000, annualRate:0.07, minRule:"level", termMonths:48, fee:0, minPercent:0.03},
+  {id:"med", label:"Medical", balance:1800, annualRate:0.12, minRule:"fixed", minAmount:100, fee:0, termMonths:null, minPercent:0.03},
 ]; }
 
 function el(id){ return document.getElementById(id); }
@@ -242,21 +257,42 @@ function fmt(x, d){ return CUR + (Math.abs(x) >= 1000 ? Math.round(x).toLocaleSt
 function fmt0(x){ return CUR + Math.round(x).toLocaleString(lang==="es"?"es-ES":"en-US"); }
 function tr(s, o){ return s.replace(/\{(\w+)\}/g, (_,k)=> o && o[k] != null ? o[k] : ("{"+k+"}")); }
 
-function addDebt(){ debts.push({id:uid(), label:"D"+(debts.length+1), balance:2000, annualRate:0.15, minRule:"fixed", minAmount:80, fee:0}); renderDebts(); }
+function addDebt(){ debts.push({id:uid(), label:"D"+(debts.length+1), balance:2000, annualRate:0.15, minRule:"fixed", minAmount:80, fee:0, termMonths:null, minPercent:0.03}); renderDebts(); }
 function delDebt(id){ debts = debts.filter(d=>d.id!==id); renderDebts(); }
 function setDebt(id, field, val){ const d = debts.find(x=>x.id===id); if (!d) return;
-  if (field==="label") d.label = val; else d[field] = parseFloat(val) || 0; }
+  if (field==="label") d.label = val;
+  else if (field==="minRule") d.minRule = val;
+  else if (field==="termMonths") { const n = parseInt(val,10); d.termMonths = (Number.isFinite(n)&&n>=1)? n : null; }
+  else if (field==="minPercent") d.minPercent = (parseFloat(val)||0)/100;
+  else d[field] = parseFloat(val) || 0;
+  if (field==="minRule") renderDebts(); }
 
 function renderDebts(){
   const t = T[lang];
-  el("debtRows").innerHTML = debts.map(d=>`
-   <div class="row" style="align-items:flex-end;margin-top:8px">
-    <div style="flex:1.2"><label>${t.dId}</label><input value="${d.label}" oninput="setDebt('${d.id}','label',this.value)"></div>
-    <div><label>${t.dBal}</label><input type="number" min="0" step="100" value="${d.balance}" oninput="setDebt('${d.id}','balance',this.value)"></div>
-    <div><label>${t.dRate}</label><input type="number" min="0" max="99" step="0.1" value="${(d.annualRate*100).toFixed(1)}" oninput="setDebt('${d.id}','annualRate',this.value/100)"></div>
-    <div><label>${t.dMin}</label><input type="number" min="0" step="10" value="${d.minAmount}" oninput="setDebt('${d.id}','minAmount',this.value)"></div>
-    <div style="flex:none"><button class="delbt" onclick="delDebt('${d.id}')" title="remove">×</button></div>
-   </div>`).join("");
+  el("hdBal").textContent=t.hdBal; el("hdRate").textContent=t.hdRate;
+  el("hdRule").textContent=t.hdRule; el("hdPay").textContent=t.hdPay;
+  el("hdTerm").textContent=t.hdTerm;
+  el("debtsHint").textContent=t.debtsHint;
+  el("debtRows").innerHTML = debts.map(d=>{
+    const pay = d.minRule==="fixed"
+        ? `<div><label>${t.dMin}</label><input type="number" min="0" step="10" value="${d.minAmount}" oninput="setDebt('${d.id}','minAmount',this.value)"></div>`
+      : d.minRule==="percent"
+        ? `<div><label>${t.dPct}</label><input type="number" min="0" max="100" step="0.5" value="${((d.minPercent||0)*100).toFixed(1)}" oninput="setDebt('${d.id}','minPercent',this.value)"></div>`
+        : `<div><label>${t.dTerm}</label><input type="number" min="1" step="1" value="${d.termMonths??""}" placeholder="48" oninput="setDebt('${d.id}','termMonths',this.value)"></div>`;
+    const termExtra = (d.minRule==="fixed"||d.minRule==="percent")
+      ? `<div><label>${t.dTerm}</label><input type="number" min="1" step="1" value="${d.termMonths??""}" placeholder="∞" oninput="setDebt('${d.id}','termMonths',this.value)"></div>`
+      : `<div></div>`;
+    return `<div class="debt">
+      <div><label>${t.dId}</label><input value="${d.label}" oninput="setDebt('${d.id}','label',this.value)"></div>
+      <div><label>${t.dBal}</label><input type="number" min="0" step="100" value="${d.balance}" oninput="setDebt('${d.id}','balance',this.value)"></div>
+      <div><label>${t.dRate}</label><input type="number" min="0" max="99" step="0.1" value="${(d.annualRate*100).toFixed(1)}" oninput="setDebt('${d.id}','annualRate',this.value/100)"></div>
+      <div><label>${t.rule}</label><select onchange="setDebt('${d.id}','minRule',this.value)">
+        <option value="fixed" ${d.minRule==="fixed"?"selected":""}>${t.rFixed}</option>
+        <option value="percent" ${d.minRule==="percent"?"selected":""}>${t.rPct}</option>
+        <option value="level" ${d.minRule==="level"?"selected":""}>${t.rLevel}</option></select></div>
+      ${pay}${termExtra}
+      <div style="align-self:center"><button class="delbt" onclick="delDebt('${d.id}')" title="remove">×</button></div>
+    </div>`;}).join("");
   el("bAdd").textContent = t.add;
 }
 function onStrategy(){
@@ -272,7 +308,8 @@ function buildInput(strategy){
     initialLiquidity: v("liq0"), targetLiquidity: v("liqStar"),
     interestConvention: "nominal",
     debts: debts.map(d=>({id:d.id, label:d.label, balance:d.balance, annualRate:d.annualRate,
-                          minRule:"fixed", minAmount:d.minAmount, fee:d.fee||0})),
+                          minRule:d.minRule, minAmount:d.minAmount, minPercent:d.minPercent,
+                          termMonths:d.termMonths||undefined, fee:d.fee||0})),
     repayment: strategy==="custom" ? {strategy, customShare:v("kappa")} :
                strategy==="liquidity-first" ? {strategy, liquidityTarget:v("liqStar")} : {strategy},
   };
