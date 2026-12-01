@@ -1,0 +1,19 @@
+{
+  "name": "breather",
+  "version": "1.0.0",
+  "description": "Deterministic monthly simulation of the trade-off between repaying debt and preserving liquidity. Implements `credit-model.txt` v1.0 and the standalone methodology in `spec/`.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "typescript": "^7.0.2"
+  }
+}

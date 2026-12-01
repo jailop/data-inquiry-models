@@ -1,0 +1,1017 @@
+# Credit
+## Household Debt Repayment and Liquidity Model
+**Project:** Data Inquiry  
+**Specification version:** 1.0  
+**Date:** November 30, 2026  
+**Status:** Proposed
+
+---
+
+# 1. Project overview
+
+## 1.1. Purpose
+
+Credit is a computational model designed to explore the relationship between household debt repayment, available cash flow, and financial liquidity.
+
+The model examines how households can allocate their available financial resources between:
+
+- Repaying outstanding debt.
+- Maintaining liquid financial reserves.
+- Preserving resources for future financial needs.
+
+Its central purpose is to quantify the financial consequences of alternative debt repayment strategies while considering the importance of maintaining sufficient liquidity.
+
+Credit is not intended to be a conventional loan calculator or a debt consolidation recommendation tool. It is an analytical instrument for investigating the trade-offs between reducing liabilities and preserving household financial flexibility.
+
+## 1.2. Central research question
+
+**How should a household allocate its available financial resources between debt repayment and maintaining liquid reserves, considering the costs of debt and the need to withstand unexpected financial demands?**
+
+The model should help users investigate this question under different household financial circumstances and repayment strategies.
+
+## 1.3. Analytical objectives
+
+The model should allow users to:
+
+1. Calculate the evolution of multiple outstanding debts.
+2. Compare alternative debt repayment strategies.
+3. Estimate interest expenses and total repayment periods.
+4. Examine the relationship between repayment capacity and household cash flow.
+5. Evaluate the consequences of maintaining different levels of liquid reserves.
+6. Quantify the trade-off between accelerated repayment and liquidity preservation.
+7. Explore the consequences of income interruptions and unexpected expenses.
+8. Identify financial conditions under which a repayment strategy becomes difficult to sustain.
+
+## 1.4. Intended audience
+
+The model is primarily intended for:
+
+- Households interested in understanding their debt position.
+- Individuals evaluating alternative repayment strategies.
+- Financial educators.
+- Independent researchers.
+- Organizations working on household financial well-being.
+
+The model is educational and analytical. Its results are not personalized financial, legal, or credit advice.
+
+---
+
+# 2. Conceptual framework
+
+## 2.1. The household debt and liquidity problem
+
+Debt repayment decisions are often evaluated by comparing interest rates and outstanding balances.
+
+However, a household's capacity to repay debt cannot be understood independently of its cash-flow position and available liquid resources.
+
+Using available cash to accelerate debt repayment may reduce future interest expenses, but it also reduces the resources immediately available to cover unexpected expenses.
+
+Conversely, maintaining larger liquid reserves may improve financial flexibility but increase the time required to repay outstanding liabilities and the total interest paid.
+
+Credit represents this interaction through three connected financial dimensions:
+
+1. **Debt position:** Outstanding balances, interest rates, minimum payments, and repayment schedules.
+2. **Cash-flow position:** Income, essential expenses, and resources available for debt repayment.
+3. **Liquidity position:** Liquid financial resources available to cover unexpected financial needs.
+
+The model evaluates how these dimensions evolve under alternative repayment policies.
+
+## 2.2. Core analytical mechanism
+
+The model operates through a recurring household cash-flow allocation process.
+
+At each simulation period:
+
+1. Household income and expenses determine available cash flow.
+2. Required minimum debt payments are calculated.
+3. Available resources are allocated according to the selected repayment strategy.
+4. Interest and outstanding debt balances are updated.
+5. Liquid reserves are adjusted according to the selected liquidity policy.
+6. The resulting household financial position is recorded.
+
+The model repeats this process throughout the projection horizon.
+
+## 2.3. Main analytical distinction
+
+Credit must distinguish between two different objectives:
+
+**Debt minimization**
+
+Reducing outstanding liabilities and minimizing the cumulative cost of borrowing.
+
+**Liquidity preservation**
+
+Maintaining sufficient liquid resources to cover financial needs without relying on additional borrowing.
+
+These objectives may conflict.
+
+The model should quantify this conflict rather than assume that one objective is always more important than the other.
+
+---
+
+# 3. Model scope
+
+## 3.1. Included in the initial version
+
+The first version should include:
+
+- Multiple debts.
+- Fixed interest rates.
+- Minimum monthly payments.
+- Monthly household income.
+- Essential and discretionary expenses.
+- Available monthly repayment capacity.
+- Liquid reserve balance.
+- Target emergency reserve.
+- Alternative repayment strategies.
+- Additional debt payments.
+- Monthly debt amortization.
+- Monthly liquidity evolution.
+- Comparative scenario analysis.
+
+## 3.2. Excluded from the initial version
+
+The following capabilities should be excluded from the initial release:
+
+- Credit score estimation.
+- Credit eligibility assessment.
+- Loan approval predictions.
+- Mortgage affordability analysis.
+- Credit product recommendations.
+- Refinancing product comparisons.
+- Tax treatment of debt.
+- Detailed credit card promotional-rate mechanisms.
+- Variable interest rates.
+- Complex revolving credit facilities.
+- Behavioral optimization of household consumption.
+- Stochastic income and expense simulations.
+
+These features may be considered in future versions or separate models.
+
+---
+
+# 4. Mathematical specification
+
+The mathematical specification defines the model independently of its software implementation and user interface.
+
+## 4.1. Time structure
+
+The model uses monthly periods.
+
+Let:
+
+\[
+t=1,2,\ldots,T
+\]
+
+where \(T\) is the projection horizon, expressed in months.
+
+All monetary inputs should use a common currency and consistent nominal values.
+
+The initial version should not attempt to model exchange-rate fluctuations or stochastic inflation.
+
+## 4.2. Household cash flow
+
+Let:
+
+- \(Y_t\): Household net income during period \(t\).
+- \(E_t\): Household expenses during period \(t\), excluding debt payments.
+- \(F_t\): Available cash flow before debt payments.
+
+Then:
+
+\[
+F_t=Y_t-E_t
+\]
+
+A positive value indicates resources available for debt payments and liquidity accumulation.
+
+A negative value indicates that income is insufficient to cover modeled household expenses.
+
+The model should not assume that negative cash flow can automatically be financed through new borrowing.
+
+## 4.3. Debt portfolio
+
+Let the household have \(N\) outstanding debts.
+
+For each debt \(i\), define:
+
+- \(B_{i,t}\): Outstanding principal balance.
+- \(r_i\): Annual nominal interest rate.
+- \(m_{i,t}\): Required minimum payment.
+- \(p_{i,t}\): Total payment allocated to the debt.
+- \(I_{i,t}\): Interest accrued during the period.
+- \(f_i\): Periodic fees, if included.
+
+The initial version should assume fixed annual nominal interest rates and monthly compounding.
+
+The monthly interest rate is:
+
+\[
+r_{i,m}=(1+r_i)^{1/12}-1
+\]
+
+Alternatively, if the input rate represents a nominal annual rate with monthly periodic compounding, the monthly rate is:
+
+\[
+r_{i,m}=\frac{r_i}{12}
+\]
+
+The model must explicitly identify which convention is used. The default specification should use nominal annual rates divided by twelve, provided that this convention is appropriate for the intended debt products.
+
+Interest is calculated as:
+
+\[
+I_{i,t}=B_{i,t-1}r_{i,m}
+\]
+
+The balance before payment is:
+
+\[
+B'_{i,t}=B_{i,t-1}+I_{i,t}+f_i
+\]
+
+The closing balance is:
+
+\[
+B_{i,t}=\max(0,B'_{i,t}-p_{i,t})
+\]
+
+Payments must never exceed the amount required to settle the debt.
+
+The model should also identify whether minimum payments are calculated as fixed amounts, percentages of outstanding balances, or user-specified schedules. These are different repayment conventions and should not be silently combined.
+
+## 4.4. Minimum payments
+
+For each debt, the minimum required payment is represented by:
+
+\[
+m_{i,t}
+\]
+
+The total minimum payment requirement is:
+
+\[
+M_t=\sum_{i=1}^{N}m_{i,t}
+\]
+
+The model must distinguish between:
+
+- Minimum contractual payments.
+- Additional voluntary payments.
+- Total payments.
+
+If available resources are insufficient to cover minimum payments, the model should identify a payment shortfall.
+
+It must not silently reduce contractual minimum payments to make the scenario appear feasible.
+
+## 4.5. Household liquidity
+
+Let:
+
+- \(L_t\): Liquid reserve balance.
+- \(L_0\): Initial liquid reserve.
+- \(L^*\): User-defined target reserve.
+
+The liquidity balance evolves according to:
+
+\[
+L_t=L_{t-1}+A_t-W_t
+\]
+
+where:
+
+- \(A_t\): Amount allocated to liquid reserves.
+- \(W_t\): Withdrawals used to cover household cash-flow deficits or modeled unexpected expenses.
+
+The model must distinguish between liquid resources available at the beginning of a period and resources accumulated during that period.
+
+## 4.6. Available repayment capacity
+
+After household expenses and minimum debt payments, the remaining resources are:
+
+\[
+C_t=F_t-M_t
+\]
+
+When \(C_t\) is positive, the household has resources available for additional payments or reserve accumulation.
+
+When \(C_t\) is negative, the household has a minimum-payment or cash-flow shortfall.
+
+The model should not assume that the household can make additional debt payments when minimum obligations cannot be met.
+
+## 4.7. Additional payments and allocation
+
+Let:
+
+- \(X_t\): Additional resources available for allocation.
+- \(A_t\): Allocation to liquid reserves.
+- \(Q_t\): Additional debt repayment.
+
+The allocation constraint is:
+
+\[
+X_t=A_t+Q_t
+\]
+
+subject to:
+
+\[
+A_t\geq 0,\quad Q_t\geq 0
+\]
+
+The model must prevent the same available resource from being allocated simultaneously to debt repayment and liquidity accumulation.
+
+## 4.8. Debt repayment completion
+
+A debt is considered repaid when:
+
+\[
+B_{i,t}=0
+\]
+
+The model should record:
+
+- Individual debt repayment dates.
+- Total debt-free date.
+- Total interest paid.
+- Total amount repaid.
+- Number of periods with payment shortfalls.
+
+If the household does not repay all debts within the projection horizon, the model should report the remaining balances rather than extrapolate a completion date without justification.
+
+---
+
+# 5. Repayment strategies
+
+Credit should support alternative allocation strategies using the same household inputs and initial financial position.
+
+## 5.1. Minimum payment strategy
+
+The household pays only the required minimum amount on each debt.
+
+Any remaining available resources are allocated according to the selected liquidity policy.
+
+This strategy provides a reference scenario for comparing accelerated repayment.
+
+## 5.2. Debt avalanche
+
+After paying minimum obligations, additional debt repayment is allocated to the debt with the highest interest rate.
+
+When that debt is fully repaid, the additional payment is redirected to the next debt with the highest interest rate.
+
+The strategy prioritizes reducing interest expenses, assuming comparable payment terms and no additional penalties or special conditions.
+
+## 5.3. Debt snowball
+
+After paying minimum obligations, additional debt repayment is allocated to the debt with the smallest outstanding balance.
+
+When that debt is fully repaid, the additional payment is redirected to the next smallest balance.
+
+The strategy provides an alternative allocation rule for comparison.
+
+## 5.4. Custom allocation
+
+Users should be able to define how additional payments are distributed among outstanding debts.
+
+This allows the exploration of repayment priorities that do not follow the avalanche or snowball rules.
+
+## 5.5. Liquidity-first allocation
+
+A liquidity-first strategy prioritizes accumulating a specified reserve before directing additional resources toward accelerated debt repayment.
+
+The user defines the reserve target.
+
+Until the target is reached, available additional resources are allocated to liquidity, subject to minimum debt payments.
+
+Once the target is reached, additional resources are allocated according to the selected repayment strategy.
+
+This strategy is particularly important because it allows users to examine the cost of maintaining a financial buffer.
+
+## 5.6. Strategy comparison
+
+All strategies must use identical initial conditions and household assumptions.
+
+The comparison should report:
+
+- Total interest paid.
+- Total debt repayment period.
+- Remaining debt at the end of the horizon.
+- Minimum-payment shortfalls.
+- Average liquid reserve.
+- Minimum liquid reserve.
+- Time required to reach the liquidity target.
+- Number of periods with depleted reserves.
+
+The model must make clear that these strategies are allocation rules, not universally optimal recommendations.
+
+---
+
+# 6. Scenario analysis
+
+Scenario analysis is a central component of Credit.
+
+The model should allow users to compare alternative household financial configurations while maintaining a consistent baseline.
+
+## 6.1. Baseline scenario
+
+The baseline represents the household's initial financial situation and selected repayment strategy.
+
+It should include:
+
+- Initial debt balances.
+- Interest rates.
+- Minimum payments.
+- Household income.
+- Household expenses.
+- Initial liquid reserves.
+- Target reserve.
+- Projection horizon.
+
+## 6.2. Alternative repayment scenarios
+
+Users should be able to compare:
+
+- Minimum payments.
+- Avalanche.
+- Snowball.
+- Custom allocation.
+- Liquidity-first allocation.
+
+## 6.3. Financial capacity scenarios
+
+Users should be able to examine changes in:
+
+- Household income.
+- Household expenses.
+- Available repayment capacity.
+- Initial liquid reserves.
+- Reserve target.
+- Additional monthly payments.
+
+## 6.4. Income interruption and unexpected expenses
+
+The initial version should support user-defined deterministic stress scenarios.
+
+Examples include:
+
+- A temporary reduction in household income.
+- A specified number of months without income.
+- A one-time unexpected expense.
+- A recurring increase in essential expenses.
+
+These should be modeled as explicit scenario inputs, not as random events.
+
+The model should show how these changes affect debt repayment and liquidity.
+
+---
+
+# 7. Model outputs
+
+The model should produce structured outputs that can be used independently of any particular interface.
+
+## 7.1. Debt indicators
+
+- Initial total debt.
+- Remaining total debt.
+- Total interest paid.
+- Total payments made.
+- Average interest cost.
+- Debt-free date, if achieved.
+- Remaining balance by debt.
+- Individual debt repayment dates.
+
+## 7.2. Household cash-flow indicators
+
+- Monthly net income.
+- Monthly household expenses.
+- Available cash flow.
+- Required minimum payments.
+- Additional repayment capacity.
+- Payment shortfalls.
+
+## 7.3. Liquidity indicators
+
+- Initial liquid reserves.
+- Final liquid reserves.
+- Average liquid reserves.
+- Minimum liquid reserves.
+- Reserve target.
+- Time required to reach the target.
+- Number of periods below the target.
+- Number of periods with depleted reserves.
+
+## 7.4. Comparative indicators
+
+- Difference in total interest paid between strategies.
+- Difference in repayment duration.
+- Difference in final debt balance.
+- Difference in minimum liquidity.
+- Difference in average liquidity.
+- Additional liquidity preserved by each strategy.
+
+## 7.5. Monthly output series
+
+The computational engine should provide a complete monthly history containing:
+
+- Income.
+- Expenses.
+- Available cash flow.
+- Minimum payments.
+- Additional payments.
+- Interest accrued.
+- Debt balances.
+- Liquid reserve balance.
+- Payment shortfalls.
+
+This series should be the primary source for charts and detailed scenario analysis.
+
+---
+
+# 8. Model documentation
+
+The model documentation must be independent of the computational implementation and user interface.
+
+It should provide sufficient information for a technically informed reader to understand the model and reproduce its principal calculations.
+
+The documentation should consist of the following files.
+
+## 8.1. `model-overview.md`
+
+Defines:
+
+- Purpose.
+- Research question.
+- Intended audience.
+- Conceptual framework.
+- Scope.
+- Main analytical mechanisms.
+- Excluded features.
+
+## 8.2. `mathematical-specification.md`
+
+Defines:
+
+- Variables.
+- Parameters.
+- Equations.
+- Constraints.
+- Debt balance calculations.
+- Interest calculations.
+- Cash-flow allocation.
+- Liquidity evolution.
+- Timing conventions.
+
+## 8.3. `repayment-strategies.md`
+
+Documents:
+
+- Minimum payment.
+- Avalanche.
+- Snowball.
+- Custom allocation.
+- Liquidity-first allocation.
+- Strategy comparison rules.
+
+## 8.4. `assumptions.md`
+
+Documents:
+
+- Interest-rate conventions.
+- Payment timing.
+- Minimum-payment assumptions.
+- Income and expense conventions.
+- Liquidity treatment.
+- Fees.
+- Currency assumptions.
+
+Each assumption should be classified as either a structural modeling choice, user-provided input, external parameter, or illustrative assumption.
+
+## 8.5. `outputs.md`
+
+Defines all model outputs, units, interpretation, and calculation methods.
+
+## 8.6. `stress-scenarios.md`
+
+Documents how income interruptions, unexpected expenses, and changes in household expenses are represented.
+
+## 8.7. `limitations.md`
+
+Identifies:
+
+- Excluded financial products.
+- Simplifications in interest calculations.
+- Limitations of fixed-rate assumptions.
+- Limitations of deterministic scenarios.
+- Excluded behavioral responses.
+- Geographic and regulatory limitations.
+
+## 8.8. `validation.md`
+
+Documents:
+
+- Mathematical checks.
+- Reference calculations.
+- Boundary conditions.
+- Scenario consistency.
+- Numerical accuracy.
+- Regression tests.
+
+## 8.9. `references.md`
+
+Contains relevant academic, institutional, and technical references.
+
+---
+
+# 9. Computational implementation
+
+The computational engine must implement the model independently of the interface.
+
+## 9.1. Responsibilities
+
+The engine is responsible for:
+
+- Receiving structured inputs.
+- Validating parameters.
+- Calculating monthly household cash flows.
+- Calculating debt interest and balances.
+- Applying repayment allocation rules.
+- Updating liquid reserves.
+- Executing deterministic stress scenarios.
+- Producing structured outputs.
+- Reporting errors and execution metadata.
+
+## 9.2. Input contract
+
+The input specification should include the following groups.
+
+**General configuration**
+- Currency.
+- Projection horizon.
+- Periodicity.
+
+**Household finances**
+- Net monthly income.
+- Monthly essential expenses.
+- Monthly discretionary expenses.
+- Initial liquid reserves.
+- Target liquid reserves.
+
+**Debt portfolio**
+
+For each debt:
+- Unique identifier.
+- Description.
+- Initial balance.
+- Annual interest rate.
+- Minimum payment rule.
+- Minimum payment amount or percentage.
+- Applicable fees.
+- Optional repayment restrictions.
+
+**Repayment configuration**
+- Selected strategy.
+- Additional monthly repayment capacity.
+- Custom allocation weights, when applicable.
+- Liquidity-first target, when applicable.
+
+**Stress scenarios**
+- Start period.
+- Duration.
+- Income adjustment.
+- Expense adjustment.
+- One-time unexpected expense.
+
+## 9.3. Output contract
+
+The output contract should define:
+
+- Summary indicators.
+- Monthly debt balances.
+- Monthly cash-flow series.
+- Monthly liquidity series.
+- Individual debt amortization schedules.
+- Strategy comparison results.
+- Stress scenario results.
+- Validation warnings.
+- Execution metadata.
+
+The contract should use a structured format, preferably JSON.
+
+## 9.4. Separation requirements
+
+The computational engine must not:
+
+- Generate HTML.
+- Manipulate interface elements.
+- Implement charts.
+- Contain browser-specific functionality.
+- Decide how results are displayed.
+- Depend on the selected interface language.
+
+All financial calculations must be performed by the engine.
+
+---
+
+# 10. User interface specification
+
+The interface should make the relationship between debt repayment and liquidity understandable.
+
+It should not merely expose the mathematical parameters.
+
+## 10.1. Introduction
+
+The opening section should explain:
+
+- What Credit models.
+- Why debt repayment and liquidity are connected.
+- What users can investigate.
+- What the model does not represent.
+
+## 10.2. Household configuration
+
+Users should be able to define:
+
+- Monthly net income.
+- Essential expenses.
+- Discretionary expenses.
+- Initial liquid reserves.
+- Target liquid reserves.
+
+The interface should explain the distinction between household expenses and debt payments to avoid double counting.
+
+## 10.3. Debt configuration
+
+Users should be able to add, edit, and remove debts.
+
+Each debt should include:
+
+- Name or description.
+- Outstanding balance.
+- Interest rate.
+- Minimum payment.
+- Applicable fees, if supported.
+
+The interface should support multiple debts without imposing an unnecessarily complicated configuration process.
+
+## 10.4. Strategy selection
+
+Users should be able to select:
+
+- Minimum payments.
+- Avalanche.
+- Snowball.
+- Custom allocation.
+- Liquidity-first.
+
+The interface should explain the underlying allocation rule for each strategy.
+
+## 10.5. Results
+
+The results section should present:
+
+- Total interest paid.
+- Total remaining debt.
+- Estimated debt-free date.
+- Minimum liquid reserves.
+- Average liquid reserves.
+- Payment shortfalls.
+
+Charts should include:
+
+1. Evolution of total debt.
+2. Evolution of liquid reserves.
+3. Household cash-flow allocation.
+4. Comparative outcomes across repayment strategies.
+
+## 10.6. Scenario comparison
+
+Users should be able to compare alternative scenarios using the same initial financial position.
+
+The comparison should emphasize the trade-offs between interest savings, repayment duration, and liquidity preservation.
+
+## 10.7. Methodology and limitations
+
+The interface should provide concise explanations and links to the full methodological documentation.
+
+Important assumptions should be visible near the results they affect.
+
+---
+
+# 11. Validation and testing
+
+Credit requires particular attention to the correctness of monthly debt amortization and cash-flow allocation.
+
+## 11.1. Deterministic calculation tests
+
+The implementation must be tested against independently calculated reference examples.
+
+Tests should include:
+
+- A single debt with fixed monthly payments.
+- Multiple debts with different interest rates.
+- Full repayment within a period.
+- Minimum payment equal to the outstanding balance.
+- Zero-interest debt.
+- Zero additional payment capacity.
+- Initial liquid reserves equal to the target.
+
+## 11.2. Cash-flow tests
+
+Tests should include:
+
+- Income greater than expenses.
+- Income equal to expenses.
+- Income below expenses.
+- Insufficient resources to cover minimum payments.
+- Positive cash flow with no outstanding debt.
+- Unexpected expenses exceeding available reserves.
+
+## 11.3. Allocation tests
+
+The implementation must verify that:
+
+- Minimum payments are respected when feasible.
+- Additional payments follow the selected strategy.
+- Payments never exceed the amount necessary to settle a debt.
+- Resources are not allocated twice.
+- Liquidity allocations do not exceed available resources.
+- The same inputs produce the same outputs.
+
+## 11.4. Scenario consistency
+
+All repayment strategies must begin with identical household financial conditions.
+
+Differences in results must arise from their allocation rules, not from inconsistent input assumptions.
+
+## 11.5. Financial accounting consistency
+
+For each debt, the model should satisfy:
+
+\[
+\text{Closing balance}
+=
+\text{Opening balance}
++
+\text{Interest}
++
+\text{Fees}
+-
+\text{Payments}
+\]
+
+For household liquidity:
+
+\[
+\text{Closing liquidity}
+=
+\text{Opening liquidity}
++
+\text{Deposits}
+-
+\text{Withdrawals}
+\]
+
+The engine should expose enough information to verify these identities.
+
+---
+
+# 12. Versioning and future development
+
+## 12.1. Version 1.0 — Deterministic debt and liquidity model
+
+The initial release should include:
+
+- Multiple fixed-rate debts.
+- Household cash-flow configuration.
+- Minimum payments.
+- Avalanche and snowball strategies.
+- Custom allocation.
+- Liquidity-first strategy.
+- Monthly debt amortization.
+- Liquid reserve evolution.
+- Deterministic stress scenarios.
+- Scenario comparisons.
+- Full methodological documentation.
+
+## 12.2. Version 1.1 — Extended debt structures
+
+Potential additions:
+
+- Variable interest rates.
+- Promotional interest periods.
+- More detailed minimum-payment rules.
+- Additional fees and repayment penalties.
+- Refinancing as a user-defined scenario.
+
+These additions should be introduced only after their contractual mechanics have been specified.
+
+## 12.3. Version 2.0 — Stochastic household financial conditions
+
+A later version may introduce:
+
+- Random income interruptions.
+- Stochastic unexpected expenses.
+- Uncertain interest rates.
+- Probabilities of liquidity depletion.
+- Distribution of repayment periods.
+- Distribution of total interest costs.
+
+The stochastic component should be designed as an extension of the validated deterministic model.
+
+It should not be included merely to make the model appear more sophisticated.
+
+---
+
+# 13. Development workflow
+
+Each development stage should produce an independently reviewable artifact.
+
+**Stage 1 — Research**
+
+- Review household debt repayment literature.
+- Define the analytical problem.
+- Identify relevant debt structures.
+- Establish the intended scope.
+
+**Stage 2 — Mathematical specification**
+
+- Define variables and parameters.
+- Establish interest calculation conventions.
+- Specify payment allocation.
+- Specify liquidity evolution.
+- Define outputs and constraints.
+
+**Stage 3 — Reference implementation**
+
+- Implement a simple deterministic engine.
+- Validate it using manually calculated examples.
+- Verify accounting identities.
+
+**Stage 4 — Strategy implementation**
+
+- Implement avalanche.
+- Implement snowball.
+- Implement custom allocation.
+- Implement liquidity-first.
+- Verify scenario consistency.
+
+**Stage 5 — Stress scenarios**
+
+- Implement deterministic income interruptions.
+- Implement unexpected expenses.
+- Verify liquidity and payment consequences.
+
+**Stage 6 — Documentation**
+
+- Complete the methodological documentation.
+- Document assumptions and limitations.
+- Publish validation results.
+
+**Stage 7 — Interface development**
+
+- Implement household configuration.
+- Implement debt portfolio configuration.
+- Implement strategy selection.
+- Present results and comparisons.
+- Integrate methodological explanations.
+
+**Stage 8 — Publication**
+
+- Publish the interactive model.
+- Publish documentation.
+- Identify compatible versions.
+- Publish the change log.
+
+---
+
+# 14. Quality criteria
+
+Credit should be evaluated across four dimensions.
+
+| Dimension | Required standard |
+|---|---|
+| Analytical quality | Coherent representation of household debt, cash flow, and liquidity |
+| Computational quality | Correct amortization, allocation, and accounting consistency |
+| Documentation quality | Explicit assumptions, equations, conventions, and limitations |
+| Interface quality | Understandable configuration and meaningful scenario comparisons |
+
+The model should prioritize analytical clarity over the number of features.
+
+A sophisticated repayment algorithm is not sufficient if the liquidity consequences are not represented correctly.
+
+Likewise, a polished interface cannot compensate for an incorrect debt amortization model.
+
+---
+
+# 15. Guiding principle
+
+Credit should not attempt to identify a universally optimal debt repayment strategy.
+
+Its purpose is to make the financial consequences of different strategies explicit.
+
+The model should help users understand that reducing debt, minimizing interest expenses, and preserving liquidity are related but distinct objectives.
+
+Its central contribution is to represent these objectives within a single computational framework.
+
+**Credit models the household trade-off between becoming debt-free and remaining financially resilient while doing so.**
