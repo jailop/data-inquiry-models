@@ -7,7 +7,8 @@ Data Inquiry · model version 1.0 · December 2026
 
 Try it:
 [datainquiry.dev/calcs/breather.html](https://datainquiry.dev/calcs/breather.html)
-(bilingual, English and Spanish)
+(bilingual, English and Spanish) ·
+[User guide](guide.md)
 
 ## The question
 

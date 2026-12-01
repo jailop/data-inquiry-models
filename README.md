@@ -40,6 +40,8 @@ and
   tests and cross-checks against an independent re-implementation.
 - **User interface** — an interactive page that visualises the model and exposes
   its assumptions, without duplicating any of its arithmetic.
+- **User guide** — a plain-language walkthrough of the tool: what each field
+  asks for, how to read every chart and table, and what the results mean.
 - **Verification harness** — a runnable set of assertions that recomputes every
   number quoted in the documentation from the engine itself.
 

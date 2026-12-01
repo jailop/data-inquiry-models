@@ -1,0 +1,565 @@
+# Data Inquiry Models
+## Project Specification
+
+**Version:** 1.0  
+**Date:** November 30, 2026  
+**Project:** Data Inquiry  
+**Status:** Proposed
+
+---
+
+## 1. Project overview
+
+### 1.1. Purpose
+
+Data Inquiry Models is a collection of independent computational models designed to help people understand, analyze, and explore economic and financial problems affecting households and small businesses.
+
+The initiative translates research into interactive analytical instruments. Rather than simply presenting information or offering conventional calculators, the models should allow users to investigate relationships, evaluate alternative scenarios, understand uncertainty, and examine the consequences of different assumptions.
+
+The project combines:
+
+- Independent research.
+- Mathematical and statistical modeling.
+- Computational simulation.
+- Interactive data exploration.
+- Transparent methodological documentation.
+
+Each model should be an independent analytical product, with its own documentation, computational implementation, and user interface.
+
+### 1.2. Core principle
+
+**The model must be independent of its user interface.**
+
+The analytical model defines the problem, mathematical relationships, assumptions, computational procedures, and outputs.
+
+The user interface provides a way to interact with the model, configure scenarios, visualize results, and access explanations.
+
+These components must be developed and maintained separately.
+
+This separation should allow the same model to be used through different interfaces without changing its underlying analytical logic.
+
+### 1.3. Objectives
+
+1. Develop computational models for relevant household and small-business economic problems.
+2. Translate research findings into practical analytical instruments.
+3. Make quantitative methods accessible without hiding their assumptions or limitations.
+4. Provide reproducible and verifiable computational results.
+5. Establish a reusable technical architecture for future models.
+6. Create a foundation for free public tools and potentially commercial research products.
+
+---
+
+## 2. Conceptual architecture
+
+Each model consists of three independent but connected components.
+
+### 2.1. Model documentation
+
+Describes the analytical instrument independently of its implementation or presentation.
+
+It answers:
+
+- What problem does the model address?
+- What phenomenon or process does it represent?
+- What assumptions does it make?
+- What mathematical relationships does it use?
+- How are results calculated?
+- What are its limitations?
+
+This documentation is the authoritative methodological reference.
+
+### 2.2. Computational implementation
+
+Implements the analytical model in software.
+
+It is responsible for:
+
+- Receiving model inputs.
+- Validating parameters.
+- Performing calculations and simulations.
+- Producing structured outputs.
+- Managing reproducibility.
+- Handling computational errors.
+
+It must not contain user-interface logic or presentation-specific calculations.
+
+### 2.3. User interface
+
+Provides the means through which users interact with the computational model.
+
+It is responsible for:
+
+- Presenting inputs and configuration options.
+- Explaining parameters.
+- Executing model calculations.
+- Presenting results and visualizations.
+- Allowing scenario comparisons.
+- Communicating uncertainty and limitations.
+
+The interface must not independently implement or duplicate the model's mathematical logic.
+
+---
+
+## 3. Model documentation
+
+Every model must have a standalone methodological document.
+
+This document should be readable without accessing the interactive application or source code.
+
+### 3.1. Required sections
+
+**A. Identification**
+
+- Model name.
+- Version.
+- Publication date.
+- Author or responsible organization.
+- Model category.
+- Development status.
+
+**B. Problem definition**
+
+- Economic or financial problem being investigated.
+- Relevance of the problem.
+- Intended analytical purpose.
+- Questions the model is designed to explore.
+- Questions the model does not attempt to answer.
+
+**C. Conceptual framework**
+
+- Description of the phenomenon being modeled.
+- Main variables and relationships.
+- Relevant mechanisms.
+- Conceptual assumptions.
+- Simplifications introduced.
+
+**D. Mathematical specification**
+
+- Definitions of variables and parameters.
+- Equations and mathematical relationships.
+- Constraints and boundary conditions.
+- Units of measurement.
+- Temporal conventions.
+- Treatment of missing, zero, or invalid values.
+
+**E. Computational methodology**
+
+- Calculation procedures.
+- Numerical methods.
+- Statistical methods.
+- Simulation procedures, when applicable.
+- Random-variable distributions and dependence structures.
+- Optimization methods, when applicable.
+- Reproducibility procedures.
+
+**F. Assumptions and parameters**
+
+Each assumption should be explicitly identified and classified where appropriate:
+
+- Structural assumptions.
+- Behavioral assumptions.
+- Financial assumptions.
+- Statistical assumptions.
+- External parameters.
+- User-configurable parameters.
+
+The documentation should distinguish empirical inputs from illustrative assumptions and internally calibrated parameters.
+
+**G. Outputs and interpretation**
+
+- Definition of every model output.
+- Units and measurement conventions.
+- Interpretation of indicators.
+- Meaning of statistical summaries.
+- Interpretation of uncertainty.
+- Conditions under which results should not be interpreted.
+
+**H. Limitations**
+
+- Scope limitations.
+- Data limitations.
+- Methodological limitations.
+- Computational limitations.
+- Simplifications that may materially affect results.
+- Situations in which the model is inappropriate.
+
+**I. Validation and verification**
+
+- Mathematical consistency checks.
+- Reference calculations.
+- Numerical tests.
+- Sensitivity analysis.
+- Simulation diagnostics.
+- Known discrepancies or unresolved issues.
+
+**J. References**
+
+- Academic literature.
+- Official statistics.
+- Institutional publications.
+- Regulatory sources.
+- Data sources.
+- Other relevant technical references.
+
+### 3.2. Documentation requirements
+
+The methodological document must:
+
+1. Be independent of the web application.
+2. Explain the model without requiring access to source code.
+3. Include enough detail to reproduce its principal calculations.
+4. Identify the version to which it applies.
+5. Distinguish facts, assumptions, and modeling choices.
+6. Document changes between versions.
+7. Avoid presenting illustrative outputs as empirical forecasts.
+
+Documentation should be published in a durable format, preferably Markdown, with an HTML version available on the Data Inquiry website.
+
+---
+
+## 4. Computational implementation
+
+The computational implementation must be a separate software component.
+
+### 4.1. Responsibilities
+
+The computational engine must:
+
+- Implement the mathematical specification.
+- Accept structured input parameters.
+- Validate input ranges and types.
+- Execute deterministic calculations.
+- Execute stochastic simulations when applicable.
+- Return structured outputs.
+- Expose relevant metadata.
+- Handle errors consistently.
+
+### 4.2. Input and output contract
+
+Each model must define a formal interface between its computational engine and its user interface.
+
+The interface should specify:
+
+**Inputs**
+- Parameter identifier.
+- Data type.
+- Default value.
+- Minimum and maximum values, when applicable.
+- Unit.
+- Validation rules.
+- Whether the parameter is required or optional.
+
+**Outputs**
+- Output identifier.
+- Data type.
+- Unit.
+- Description.
+- Interpretation.
+- Associated uncertainty or statistical information, when applicable.
+
+**Execution metadata**
+- Model name and version.
+- Simulation count, when applicable.
+- Random seed, when applicable.
+- Execution status.
+- Error information.
+- Relevant computational settings.
+
+The contract should use a structured, documented format, preferably JSON.
+
+### 4.3. Separation of concerns
+
+The computational engine must not:
+
+- Generate HTML.
+- Manipulate interface elements.
+- Contain visualization code.
+- Depend on browser-specific functionality.
+- Decide how results are displayed.
+- Implement user-facing explanatory text as a substitute for model documentation.
+
+The same computational engine should be reusable by different applications.
+
+### 4.4. Reproducibility
+
+Where applicable, the implementation must support:
+
+- Fixed random seeds.
+- Deterministic calculations.
+- Explicit simulation settings.
+- Version identification.
+- Repeatable outputs under identical inputs and execution conditions.
+
+---
+
+## 5. User interface specification
+
+Each model must have a separate interface specification describing how users interact with it.
+
+The interface should be designed around the analytical problem, not simply around the available mathematical parameters.
+
+### 5.1. User experience objectives
+
+The interface should:
+
+1. Make the model understandable to its intended audience.
+2. Minimize unnecessary technical complexity.
+3. Explain the meaning of inputs and parameters.
+4. Allow users to explore different scenarios.
+5. Present results in an interpretable manner.
+6. Communicate uncertainty and limitations.
+7. Make the underlying methodology accessible.
+
+### 5.2. Standard interface structure
+
+A typical model interface should contain the following sections.
+
+**A. Introduction**
+
+- Model name.
+- Short description.
+- Problem addressed.
+- Intended use.
+- Important limitations or qualifications.
+
+**B. Scenario configuration**
+
+- User-editable inputs.
+- Default assumptions.
+- Parameter descriptions.
+- Input validation.
+- Optional advanced settings.
+
+**C. Results**
+
+- Main indicators.
+- Charts and visualizations.
+- Scenario summaries.
+- Statistical distributions, when applicable.
+- Relevant comparisons.
+
+**D. Scenario exploration**
+
+Where appropriate, users should be able to:
+
+- Change individual parameters.
+- Compare alternative configurations.
+- Explore different assumptions.
+- Identify relevant trade-offs.
+- Reset to default settings.
+
+**E. Methodology and assumptions**
+
+A concise explanation of the model's methodology should be accessible directly from the interface.
+
+This section should link to the full methodological documentation rather than attempt to reproduce it entirely.
+
+**F. Limitations and interpretation**
+
+The interface must communicate important limitations near the results they affect.
+
+It should not imply that simulated outcomes are predictions or guarantees.
+
+**G. Model information**
+
+- Version.
+- Publication date.
+- Last updated date.
+- Link to full documentation.
+- Relevant references.
+
+### 5.3. Interface independence
+
+The interface must not become the authoritative source of the model's methodology.
+
+For example:
+
+- Equations belong in the model documentation and computational implementation.
+- Parameter validation belongs in the computational contract, even if the interface also performs preliminary validation.
+- Statistical calculations belong in the computational engine.
+- Charts belong in the interface.
+- Explanations of what the outputs mean belong in the documentation, with accessible summaries in the interface.
+
+The interface may simplify explanations, but it must not change the meaning of the model.
+
+---
+
+## 6. Development standards
+
+### 6.1. Model independence
+
+Each model should be independently identifiable, documented, implemented, tested, and versioned.
+
+Models should not depend on another model's interface or internal implementation.
+
+Shared computational components may be reused when appropriate, but each model must retain its own methodological specification.
+
+### 6.2. Testing
+
+Each model must have an appropriate testing strategy.
+
+Minimum testing categories:
+
+- Input validation.
+- Mathematical correctness.
+- Boundary conditions.
+- Edge cases.
+- Numerical stability.
+- Reproducibility.
+- Regression testing.
+- Output consistency.
+
+Stochastic models should additionally test statistical behavior over multiple runs, rather than relying only on individual simulated outputs.
+
+### 6.3. Versioning
+
+Model documentation, computational implementation, and user interface should have separately identifiable versions.
+
+A model release should identify the compatible versions of all three components.
+
+Changes should be classified as:
+
+- **Major:** Changes to the conceptual framework, mathematical specification, or interpretation of outputs.
+- **Minor:** New capabilities or parameters that preserve the existing analytical framework.
+- **Patch:** Corrections that do not materially change the model's intended behavior.
+
+Every release must include a change log.
+
+### 6.4. Transparency
+
+Data Inquiry Models should prioritize:
+
+- Public methodological documentation.
+- Explicit assumptions.
+- Identifiable sources.
+- Transparent calculations.
+- Reproducible procedures.
+- Clearly communicated limitations.
+
+Source code may be published when appropriate, but publication of source code does not replace methodological documentation.
+
+---
+
+## 7. Publication standards
+
+Each published model should have a dedicated page on the Data Inquiry website.
+
+The publication should provide access to:
+
+1. The interactive model.
+2. The methodological documentation.
+3. The model's version history.
+4. Relevant references and data sources.
+5. Source code or technical materials, when published.
+
+The model page should distinguish between the interactive application and its methodological documentation.
+
+A model should not be considered complete merely because its interface is operational.
+
+Publication requires both a functioning computational implementation and sufficient documentation to understand and evaluate the analytical instrument.
+
+---
+
+## 8. Initial model portfolio
+
+The initial portfolio should be developed around a limited number of related but independent models.
+
+| Model | Analytical problem |
+|---|---|
+| Cascada | Household savings, emergency funds, and investment accumulation |
+| Credit | Household debt sustainability, borrowing costs, and repayment strategies |
+| Resilience | Household financial vulnerability under income shocks and unexpected expenses |
+| Liquidity | Small-business cash flow, payment delays, and working-capital requirements |
+
+These are proposed model directions, not predetermined implementation requirements.
+
+Each model must have its own research question, conceptual framework, mathematical specification, and validation process.
+
+---
+
+## 9. Development workflow
+
+Each model should follow a common development process.
+
+**Stage 1 — Research and problem definition**
+
+- Identify the economic problem.
+- Define the intended analytical questions.
+- Review relevant literature and data.
+- Establish the scope and limitations.
+
+**Stage 2 — Model specification**
+
+- Develop the conceptual framework.
+- Define variables and parameters.
+- Establish mathematical relationships.
+- Document assumptions and limitations.
+
+**Stage 3 — Computational development**
+
+- Implement the mathematical specification.
+- Define input/output contracts.
+- Implement validation and error handling.
+- Develop automated tests.
+
+**Stage 4 — Validation**
+
+- Verify calculations.
+- Evaluate sensitivity to assumptions.
+- Test boundary conditions.
+- Assess numerical behavior.
+- Document unresolved limitations.
+
+**Stage 5 — Interface development**
+
+- Define the user experience.
+- Implement parameter configuration.
+- Develop result visualizations.
+- Integrate methodological explanations.
+- Test usability and consistency with the model.
+
+**Stage 6 — Publication**
+
+- Publish the interface.
+- Publish methodological documentation.
+- Identify the released versions.
+- Publish references and relevant technical materials.
+
+**Stage 7 — Maintenance**
+
+- Correct implementation errors.
+- Update documentation.
+- Evaluate proposed methodological improvements.
+- Maintain version history.
+- Review user feedback.
+
+---
+
+## 10. Quality criteria
+
+A model should be evaluated across four independent dimensions.
+
+| Dimension | Evaluation criteria |
+|---|---|
+| Analytical quality | Conceptual coherence, mathematical consistency, appropriate assumptions |
+| Computational quality | Correctness, numerical stability, reproducibility, test coverage |
+| Documentation quality | Transparency, completeness, clarity, traceability |
+| Interface quality | Usability, interpretability, accessibility, consistency |
+
+A visually polished interface must not compensate for methodological weaknesses.
+
+Similarly, a technically sophisticated model is not necessarily useful if users cannot understand its purpose or interpret its results.
+
+---
+
+## 11. Project philosophy
+
+Data Inquiry Models should be developed as independent research instruments rather than conventional financial calculators.
+
+The value of a model should come from its ability to represent a meaningful economic problem, make relevant relationships explicit, and allow users to investigate scenarios that would otherwise be difficult to evaluate.
+
+The project should prioritize analytical usefulness over feature quantity, methodological transparency over apparent sophistication, and interpretability over visual complexity.
+
+**The model defines the analytical instrument. The computational engine implements it. The interface makes it accessible.**
+
+These are separate responsibilities and should remain separate throughout the development and maintenance of the project.

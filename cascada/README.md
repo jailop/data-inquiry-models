@@ -7,7 +7,8 @@ Data Inquiry · model version 1.1.0 · December 2026
 
 Try it:
 [datainquiry.dev/calcs/cascada.html](https://datainquiry.dev/calcs/cascada.html)
-(bilingual, English and Spanish)
+(bilingual, English and Spanish) ·
+[User guide](guide.md)
 
 ## The question
 
